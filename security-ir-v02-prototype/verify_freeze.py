@@ -33,8 +33,10 @@ def main():
     pilots = subprocess.run([sys.executable, str(ROOT / 'run_pilots.py')],
                             capture_output=True, text=True)
     pilot_results = json.loads((ROOT / 'pilot-results.json').read_text()) if pilots.returncode == 0 else None
+    # This historical v0.2 audit has a C1-C4 denominator; extension CTs are separate.
     ct_ids = sorted(re.search(r'test_CT(\d{3})_', name).group(1)
-                    for name in identifiers if re.search(r'test_CT(\d{3})_', name))
+                    for name in identifiers if re.search(r'test_CT(\d{3})_', name)
+                    and int(re.search(r'test_CT(\d{3})_', name).group(1)) <= 26)
     sources = [ROOT / name for name in ('engine.py', 'application_audit.py', 'schema.json',
                                         'cli.py', 'run_pilots.py', 'verify_freeze.py')]
     sources += sorted((ROOT / 'tests').glob('*.py')) + sorted((ROOT / 'fixtures').glob('*.json'))

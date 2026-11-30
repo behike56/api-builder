@@ -1,0 +1,21 @@
+{
+  "id": "CP-CANCEL",
+  "version": "0.3.0-dev.c6",
+  "status": "approved",
+  "scope": {
+    "candidateId": "RC-001",
+    "subject": "cancelOrder",
+    "artifactRevision": "build-B",
+    "designRevision": 4,
+    "environmentRef": "staging"
+  },
+  "requirements": [
+    {
+      "elementId": "OP-001",
+      "requirementId": "SR-003",
+      "claimIds": [
+        "CLAIM-001"
+      ]
+    }
+  ]
+}

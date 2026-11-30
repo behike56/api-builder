@@ -1,6 +1,33 @@
 # v0.2 適合性評価（実装状況と未解決点）
 
-最新検証日: 2026-11-07。**結論：v0.2全面凍結不可／C1〜C4全体への適合未確認。RC確定なし。**
+最新検証日: 2026-11-30。**v0.2全面凍結不可。C1〜C4全体への適合は未確認。C5は限定プロファイルでpartial。C6は申告変更・直接Evidence論証のプロファイルで実装・縦断検証済み。RC確定なし。**
+
+## C5のYAMLとPath Item参照（2026-11-30）
+
+全137件が成功し、失敗・エラー・スキップは0件でした。CT-001〜035とC6の縦断検証を再実行し、既存の候補判定5段階が期待どおりであることを確認しました。
+
+| 要件 | 追加で確認した挙動 |
+| --- | --- |
+| C5-01、09 | JSON・YAMLともに元ファイルのバイト列をSHA-256で照合。意味が同じYAMLでも原本のバイト列が変わるとrevision-mismatch |
+| C5-02、03 | 同一文書のPath Item参照を連鎖して解決。operationIdの重複はambiguous。循環、欠落、不正な参照先、解析不能なYAMLはinvalid |
+| C5-05、08 | YAMLとPath Item参照を使ったCLIの `trace` はpass、候補Gateはready。参照が不正ならblocked、別文書などの対応外参照がある場合はunknown |
+| C6-08、09 | 旧resolverの完了記録では `completion-context-invalid-or-stale` でblocked。現行版の合成完了記録で縦断シナリオの再評価完了時にready |
+
+再現には `.venv/bin/python verify_c5.py` と `.venv/bin/python verify_c6.py` を使います。別文書参照、Schema Objectの参照、Git版解決、OpenAPI全体の妥当性検査、実API・実CI接続は未確認または未対応です。[現行resolverの契約](../api-security-design/06_Security_Design_IR_v0.3.md#resolverの対応範囲) · [実行手順](README.md)
+
+## C6と縦断検証の判定（2026-11-23）
+
+全132件（既存93＋C6追加39件）、CT-001〜035が成功しました。C6-01〜09について、版・対応・型付き伝播・不確実性・再評価経路・観測不変・保証/Gate接続・再現性を確認しています。注文キャンセルAPIの認可変更から、旧証拠の保留、新証拠・評価の追加、計画完了、Gate再判定までを合成IRで検証しました。
+
+再現は `.venv/bin/python verify_c6.py`。[C6評価報告](EVALUATION-2026-11-23-C6.md)と[要件別の機械可読証拠](reports/c6-2026-11-23/evaluation.json)を参照してください。全API/CI・全アダプターの適合や、第三者による独立認定を主張しません。実差分の完全性、署名・権限、完全な子Claim論証、正式なReleaseDecision等は引き続き未対応です。
+
+## C5追加の判定（2026-11-23）
+
+全93件（既存69件＋C5追加24件）、CT-001〜030が成功しました。C5はローカルOpenAPI JSON、SHA-256内容アドレス、候補・build・環境・designを固定するCoveragePolicy、関係ID付きの追跡、候補Gateの必須externalTraceチェックに対応します。
+
+YAML・`$ref`・Git版解決・完全なOpenAPI妥当性検査・Policyや成果物発行者の認証・実CI接続は未対応です。C5-01〜09の試験対応と制限は[C5段階の評価](EVALUATION-2026-11-23.md)に記録しました。4つのCT成功をC5全面適合の証拠とはしません。同日後続のC6実装・CT-031〜035の結果は上記に分けて記録します。
+
+[初回レポート](reports/c5-2026-11-23/evaluation.json)を保存しています。以下は従来のv0.2評価です。
 
 ## 最新判定（2026-11-07）
 

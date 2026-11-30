@@ -1,0 +1,69 @@
+{
+  "candidateId": "RC-001",
+  "resolverVersion": "openapi-json-local@0.3.0-dev.20261123",
+  "check": "pass",
+  "reasons": [],
+  "resolutions": [
+    {
+      "elementId": "OP-001",
+      "artifactId": "ART-001",
+      "resolverVersion": "openapi-json-local@0.3.0-dev.20261123",
+      "expected": {
+        "revision": "sha256:f77592ca4afb2ee1cef4936de329919f70bb803252e42fafe53b9754b4d53115",
+        "contentDigest": "sha256:f77592ca4afb2ee1cef4936de329919f70bb803252e42fafe53b9754b4d53115",
+        "locator": {
+          "path": "/orders/{orderId}:cancel",
+          "method": "POST",
+          "operationId": "cancelOrder"
+        }
+      },
+      "observed": {
+        "contentDigest": "sha256:f77592ca4afb2ee1cef4936de329919f70bb803252e42fafe53b9754b4d53115",
+        "revision": "sha256:f77592ca4afb2ee1cef4936de329919f70bb803252e42fafe53b9754b4d53115",
+        "locator": {
+          "path": "/orders/{orderId}:cancel",
+          "method": "POST",
+          "operationId": "cancelOrder"
+        }
+      },
+      "status": "resolved",
+      "reason": "resolved"
+    }
+  ],
+  "rows": [
+    {
+      "elementId": "OP-001",
+      "requirementId": "SR-003",
+      "check": "pass",
+      "reasons": [],
+      "traces": [
+        {
+          "nodes": {
+            "element": "OP-001",
+            "requirement": "SR-003",
+            "control": "CA-001",
+            "criterion": "VC-001",
+            "activity": "VA-001",
+            "evidence": "EVD-001",
+            "argument": "ARG-001",
+            "claim": "CLAIM-001",
+            "candidate": "RC-001"
+          },
+          "relationIds": [
+            "EXT-002",
+            "REL-002",
+            "REL-005",
+            "EXT-003",
+            "EXT-004",
+            "RG-004",
+            "RG-003",
+            "EXT-005",
+            "RG-002"
+          ]
+        }
+      ]
+    }
+  ],
+  "policyRef": "CP-CANCEL@0.3.0-dev",
+  "policyDigestSHA256": "4883b4f9889f4ae9dd198a80a2b61cb19adc489d390875eef648f79aae5db54c"
+}

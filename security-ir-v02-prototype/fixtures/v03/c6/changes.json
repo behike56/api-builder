@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "0.3.0-dev",
+  "id": "CHG-CANCEL-AUTHZ",
+  "candidateId": "RC-001",
+  "from": {
+    "designId": "order-cancel-api",
+    "designRevision": 3,
+    "artifactRevision": "build-A",
+    "subject": "cancelOrder",
+    "environmentRef": "staging"
+  },
+  "to": {
+    "designId": "order-cancel-api",
+    "designRevision": 4,
+    "artifactRevision": "build-B",
+    "subject": "cancelOrder",
+    "environmentRef": "staging"
+  },
+  "detectedBy": "synthetic-reviewed-policy-diff",
+  "changedAt": "2026-11-23T10:00:00+09:00",
+  "coverage": {
+    "complete": true,
+    "basis": "Synthetic fixture contains exactly one declared external policy change"
+  },
+  "changes": [
+    {
+      "id": "CHANGE-AUTHZ",
+      "operation": "modify",
+      "changeType": "authorization-policy",
+      "classification": "confirmed",
+      "classifiedBy": "synthetic-design-reviewer",
+      "rationale": "Add owner constraint while retaining tenant isolation",
+      "beforeElementId": "POLICY-A",
+      "afterElementId": "POLICY-B"
+    }
+  ]
+}

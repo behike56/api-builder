@@ -1,0 +1,375 @@
+{
+  "schemaVersion": "0.3.0-dev",
+  "design": {
+    "id": "order-cancel-api",
+    "revision": 3
+  },
+  "catalogs": {
+    "controls": "security-controls@0.1.0",
+    "patterns": "security-patterns@0.1.0"
+  },
+  "nodes": [
+    {
+      "id": "AST-001",
+      "kind": "Asset",
+      "status": "approved",
+      "attributes": {
+        "name": "Order",
+        "assetType": "domain-resource"
+      }
+    },
+    {
+      "id": "SR-003",
+      "kind": "SecurityRequirement",
+      "status": "approved",
+      "attributes": {
+        "statement": "Only authorized users may cancel orders",
+        "criticality": "high"
+      }
+    },
+    {
+      "id": "CMP-001",
+      "kind": "Component",
+      "status": "approved",
+      "attributes": {
+        "name": "CancelOrderService",
+        "componentType": "application-service"
+      }
+    },
+    {
+      "id": "CA-001",
+      "kind": "ControlApplication",
+      "status": "approved",
+      "attributes": {
+        "controlRef": "security-controls@0.1.0:object-authz"
+      }
+    },
+    {
+      "id": "PA-001",
+      "kind": "PatternApplication",
+      "status": "approved",
+      "attributes": {
+        "patternRef": "security-patterns@0.1.0:P1-03"
+      }
+    },
+    {
+      "id": "VC-001",
+      "kind": "VerificationCriterion",
+      "status": "approved",
+      "attributes": {
+        "statement": "Reject cross-tenant cancel requests",
+        "expectedOutcome": "denied-without-state-change"
+      }
+    },
+    {
+      "id": "RP-001",
+      "kind": "ReleasePolicy",
+      "status": "approved",
+      "attributes": {
+        "version": "1.0.0",
+        "requiredChecks": [
+          "claims",
+          "evidence",
+          "findings",
+          "risks",
+          "freshness"
+        ],
+        "blockingSeverities": [
+          "critical",
+          "high"
+        ]
+      }
+    },
+    {
+      "id": "RC-001",
+      "kind": "ReleaseCandidate",
+      "status": "approved",
+      "attributes": {
+        "artifactRevision": "build-A",
+        "designRevision": 3,
+        "environmentRef": "staging",
+        "policyRef": "RP-001@1.0.0",
+        "subject": "cancelOrder",
+        "findingsComplete": true,
+        "risksComplete": true,
+        "claimsComplete": true,
+        "changedDependenciesComplete": true,
+        "coveragePolicyRef": "CP-CANCEL@0.3.0-dev",
+        "evaluatedAt": "2026-11-23T09:30:00+09:00"
+      }
+    },
+    {
+      "id": "CLAIM-001",
+      "kind": "AssuranceClaim",
+      "status": "approved",
+      "attributes": {
+        "statement": "Order cancellation is authorized",
+        "scope": [
+          "user",
+          "admin"
+        ]
+      }
+    },
+    {
+      "id": "ARG-001",
+      "kind": "AssuranceArgument",
+      "status": "approved",
+      "attributes": {
+        "operator": "allOf",
+        "rationale": "Security test passed"
+      }
+    },
+    {
+      "id": "EVD-001",
+      "kind": "Evidence",
+      "status": "approved",
+      "attributes": {
+        "subject": "cancelOrder",
+        "revision": "build-A",
+        "environment": "staging",
+        "scope": [
+          "user",
+          "admin"
+        ],
+        "artifactRef": "ci://run/123",
+        "producerRef": "security-tests",
+        "result": "pass",
+        "dependencyRefs": [
+          "policy-1"
+        ],
+        "observedAt": "2026-11-23T09:00:00+09:00"
+      }
+    },
+    {
+      "id": "EVA-001",
+      "kind": "EvidenceValidityAssessment",
+      "status": "approved",
+      "attributes": {
+        "status": "applicable",
+        "targetRevision": "build-A"
+      }
+    },
+    {
+      "id": "AA-001",
+      "kind": "AssuranceAssessment",
+      "status": "approved",
+      "attributes": {
+        "conclusion": "supported",
+        "assessedAt": "2026-11-23T09:10:00+09:00",
+        "targetRevision": "build-A",
+        "designRevision": 3
+      }
+    },
+    {
+      "id": "F-001",
+      "kind": "Finding",
+      "status": "approved",
+      "attributes": {
+        "severity": "low",
+        "disposition": "resolved"
+      }
+    },
+    {
+      "id": "RISK-001",
+      "kind": "ResidualRisk",
+      "status": "approved",
+      "attributes": {
+        "treatment": "accepted",
+        "ownerRef": "security-owner",
+        "approvedBy": "security-owner"
+      }
+    },
+    {
+      "id": "ART-001",
+      "kind": "ExternalArtifact",
+      "status": "approved",
+      "attributes": {
+        "artifactType": "openapi",
+        "logicalId": "orders-api",
+        "uri": "orders.openapi.json",
+        "revision": "sha256:f77592ca4afb2ee1cef4936de329919f70bb803252e42fafe53b9754b4d53115",
+        "contentDigest": "sha256:f77592ca4afb2ee1cef4936de329919f70bb803252e42fafe53b9754b4d53115"
+      }
+    },
+    {
+      "id": "OP-001",
+      "kind": "ExternalElement",
+      "status": "approved",
+      "attributes": {
+        "logicalId": "orders.cancel",
+        "elementType": "api-operation",
+        "locator": {
+          "path": "/orders/{orderId}:cancel",
+          "method": "POST",
+          "operationId": "cancelOrder"
+        }
+      }
+    },
+    {
+      "id": "VA-001",
+      "kind": "VerificationActivity",
+      "status": "approved",
+      "attributes": {
+        "method": "synthetic-contract-test",
+        "executionStatus": "completed"
+      }
+    },
+    {
+      "id": "AUTH-A",
+      "kind": "ExternalArtifact",
+      "status": "approved",
+      "attributes": {
+        "artifactType": "security-policy",
+        "logicalId": "cancel-authorization",
+        "uri": "auth-policy-A.json",
+        "revision": "sha256:c9d53702e47b4d9bd7dcea3498f9a636451db7f22f64c5089262bdca05509514",
+        "contentDigest": "sha256:c9d53702e47b4d9bd7dcea3498f9a636451db7f22f64c5089262bdca05509514"
+      }
+    },
+    {
+      "id": "POLICY-A",
+      "kind": "ExternalElement",
+      "status": "approved",
+      "attributes": {
+        "logicalId": "cancel-authorization-rule",
+        "elementType": "json-pointer",
+        "locator": {
+          "pointer": "/cancelOrder"
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "REL-001",
+      "kind": "protects",
+      "source": "SR-003",
+      "target": "AST-001"
+    },
+    {
+      "id": "REL-002",
+      "kind": "addresses",
+      "source": "CA-001",
+      "target": "SR-003"
+    },
+    {
+      "id": "REL-003",
+      "kind": "enforcedAt",
+      "source": "CA-001",
+      "target": "CMP-001"
+    },
+    {
+      "id": "REL-004",
+      "kind": "realizes",
+      "source": "PA-001",
+      "target": "CA-001"
+    },
+    {
+      "id": "REL-005",
+      "kind": "evaluates",
+      "source": "VC-001",
+      "target": "SR-003"
+    },
+    {
+      "id": "RG-001",
+      "kind": "usesReleasePolicy",
+      "source": "RC-001",
+      "target": "RP-001"
+    },
+    {
+      "id": "RG-002",
+      "kind": "requiresClaim",
+      "source": "RC-001",
+      "target": "CLAIM-001"
+    },
+    {
+      "id": "RG-003",
+      "kind": "supportedByArgument",
+      "source": "CLAIM-001",
+      "target": "ARG-001"
+    },
+    {
+      "id": "RG-004",
+      "kind": "hasPremise",
+      "source": "ARG-001",
+      "target": "EVD-001"
+    },
+    {
+      "id": "RG-005",
+      "kind": "assessesEvidence",
+      "source": "EVA-001",
+      "target": "EVD-001"
+    },
+    {
+      "id": "RG-006",
+      "kind": "forClaim",
+      "source": "EVA-001",
+      "target": "CLAIM-001"
+    },
+    {
+      "id": "RG-007",
+      "kind": "assessesClaim",
+      "source": "AA-001",
+      "target": "CLAIM-001"
+    },
+    {
+      "id": "RG-008",
+      "kind": "tracksFinding",
+      "source": "RC-001",
+      "target": "F-001"
+    },
+    {
+      "id": "RG-009",
+      "kind": "tracksRisk",
+      "source": "RC-001",
+      "target": "RISK-001"
+    },
+    {
+      "id": "EXT-001",
+      "kind": "definedIn",
+      "source": "OP-001",
+      "target": "ART-001"
+    },
+    {
+      "id": "EXT-002",
+      "kind": "appliesTo",
+      "source": "SR-003",
+      "target": "OP-001"
+    },
+    {
+      "id": "EXT-003",
+      "kind": "verifies",
+      "source": "VA-001",
+      "target": "VC-001"
+    },
+    {
+      "id": "EXT-004",
+      "kind": "generatedBy",
+      "source": "EVD-001",
+      "target": "VA-001"
+    },
+    {
+      "id": "EXT-005",
+      "kind": "claimsFor",
+      "source": "CLAIM-001",
+      "target": "SR-003"
+    },
+    {
+      "id": "AUTH-DEFINED",
+      "kind": "definedIn",
+      "source": "POLICY-A",
+      "target": "AUTH-A"
+    },
+    {
+      "id": "AUTH-DEPENDENCY",
+      "kind": "dependsOnExternal",
+      "source": "CA-001",
+      "target": "POLICY-A",
+      "attributes": {
+        "certainty": "confirmed",
+        "reviewedBy": "synthetic-design-reviewer",
+        "rationale": "CancelOrder control depends on this authorization policy"
+      }
+    }
+  ]
+}

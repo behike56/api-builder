@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:security-design-ir:reassessment-plan.schema.json",
+  "type": "object",
+  "required": [
+    "id",
+    "basisDigest",
+    "changeSetRef",
+    "ruleSetRef",
+    "candidateId",
+    "targetRevision",
+    "evaluatedAt",
+    "tasks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "basisDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "changeSetRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ruleSetRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "targetRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "targetRef",
+          "targetKind",
+          "action",
+          "dependsOn",
+          "paths",
+          "obligations",
+          "reasonCodes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targetRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targetKind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "enum": [
+              "review-design",
+              "review-verification-criterion",
+              "reassess-evidence-validity",
+              "reassess-assurance",
+              "rerun-release-gate",
+              "investigate-change"
+            ]
+          },
+          "dependsOn": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "origin",
+                    "snapshot",
+                    "state",
+                    "steps"
+                  ],
+                  "properties": {
+                    "origin": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "snapshot": {
+                      "enum": [
+                        "before",
+                        "after"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "impacted",
+                        "potentially-impacted",
+                        "unaffected-verified"
+                      ]
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "relationId",
+                          "relationKind",
+                          "direction",
+                          "from",
+                          "to",
+                          "ruleId"
+                        ],
+                        "properties": {
+                          "relationId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "relationKind": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "direction": {
+                            "enum": [
+                              "forward",
+                              "reverse"
+                            ]
+                          },
+                          "from": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "to": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "ruleId": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "reason"
+                  ],
+                  "properties": {
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "obligations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "claimId",
+                "criterionId"
+              ],
+              "properties": {
+                "claimId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "criterionId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "reasonCodes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

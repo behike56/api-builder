@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:security-design-ir:change-set:0.3.0-dev",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "candidateId",
+    "from",
+    "to",
+    "detectedBy",
+    "changedAt",
+    "coverage",
+    "changes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.3.0-dev"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "from": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:security-design-ir:change-scope",
+      "type": "object",
+      "required": [
+        "designId",
+        "designRevision",
+        "artifactRevision",
+        "subject",
+        "environmentRef"
+      ],
+      "properties": {
+        "designId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "designRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifactRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environmentRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "to": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:security-design-ir:change-scope",
+      "type": "object",
+      "required": [
+        "designId",
+        "designRevision",
+        "artifactRevision",
+        "subject",
+        "environmentRef"
+      ],
+      "properties": {
+        "designId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "designRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifactRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environmentRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "detectedBy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "coverage": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:security-design-ir:change-coverage",
+      "type": "object",
+      "required": [
+        "complete",
+        "basis"
+      ],
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:security-design-ir:change-item",
+        "type": "object",
+        "required": [
+          "id",
+          "operation",
+          "changeType",
+          "classification",
+          "classifiedBy",
+          "rationale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operation": {
+            "enum": [
+              "add",
+              "remove",
+              "modify",
+              "rename"
+            ]
+          },
+          "changeType": {
+            "enum": [
+              "api-contract",
+              "authorization-policy",
+              "authentication",
+              "domain-invariant",
+              "security-control",
+              "configuration",
+              "documentation",
+              "unknown"
+            ]
+          },
+          "classification": {
+            "enum": [
+              "confirmed",
+              "potential",
+              "unknown"
+            ]
+          },
+          "classifiedBy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "beforeElementId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "afterElementId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nonImpactReview": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "urn:security-design-ir:nonimpact-review",
+            "type": "object",
+            "required": [
+              "reviewedBy",
+              "rationale",
+              "mappingComplete",
+              "scope"
+            ],
+            "properties": {
+              "reviewedBy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mappingComplete": {
+                "const": true
+              },
+              "scope": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "add"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "afterElementId"
+              ],
+              "not": {
+                "required": [
+                  "beforeElementId"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "remove"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "beforeElementId"
+              ],
+              "not": {
+                "required": [
+                  "afterElementId"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "enum": [
+                    "modify",
+                    "rename"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "beforeElementId",
+                "afterElementId"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

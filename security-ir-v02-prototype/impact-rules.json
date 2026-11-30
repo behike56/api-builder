@@ -1,0 +1,419 @@
+{
+  "id": "impact-rules",
+  "version": "0.3.0-dev.20261123",
+  "maxStates": 10000,
+  "rules": [
+    {
+      "id": "IMP-01-API",
+      "sourceKinds": [
+        "ExternalElement"
+      ],
+      "targetKinds": [
+        "SecurityRequirement"
+      ],
+      "steps": [
+        {
+          "relation": "appliesTo",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-02-EXTERNAL",
+      "sourceKinds": [
+        "ExternalElement"
+      ],
+      "targetKinds": [
+        "ControlApplication",
+        "SecurityRequirement",
+        "VerificationCriterion",
+        "Component",
+        "SecurityPolicy",
+        "Assumption"
+      ],
+      "steps": [
+        {
+          "relation": "dependsOnExternal",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-01-CONTROL",
+      "sourceKinds": [
+        "SecurityRequirement"
+      ],
+      "targetKinds": [
+        "ControlApplication"
+      ],
+      "steps": [
+        {
+          "relation": "addresses",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-01-CRITERION",
+      "sourceKinds": [
+        "SecurityRequirement",
+        "ControlApplication"
+      ],
+      "targetKinds": [
+        "VerificationCriterion"
+      ],
+      "steps": [
+        {
+          "relation": "evaluates",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-02-REQUIREMENT",
+      "sourceKinds": [
+        "ControlApplication"
+      ],
+      "targetKinds": [
+        "SecurityRequirement"
+      ],
+      "steps": [
+        {
+          "relation": "addresses",
+          "direction": "forward"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": false
+    },
+    {
+      "id": "IMP-02-CRITERION",
+      "sourceKinds": [
+        "ControlApplication"
+      ],
+      "targetKinds": [
+        "VerificationCriterion"
+      ],
+      "steps": [
+        {
+          "relation": "addresses",
+          "direction": "forward"
+        },
+        {
+          "relation": "evaluates",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-04-ACTIVITY",
+      "sourceKinds": [
+        "VerificationCriterion"
+      ],
+      "targetKinds": [
+        "VerificationActivity"
+      ],
+      "steps": [
+        {
+          "relation": "verifies",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-04-EVIDENCE",
+      "sourceKinds": [
+        "VerificationActivity"
+      ],
+      "targetKinds": [
+        "Evidence"
+      ],
+      "steps": [
+        {
+          "relation": "generatedBy",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-04-VALIDITY",
+      "sourceKinds": [
+        "Evidence"
+      ],
+      "targetKinds": [
+        "EvidenceValidityAssessment"
+      ],
+      "steps": [
+        {
+          "relation": "assessesEvidence",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-05-ARGUMENT",
+      "sourceKinds": [
+        "Evidence",
+        "AssuranceClaim",
+        "Assumption"
+      ],
+      "targetKinds": [
+        "AssuranceArgument"
+      ],
+      "steps": [
+        {
+          "relation": "hasPremise",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-05-CLAIM",
+      "sourceKinds": [
+        "AssuranceArgument"
+      ],
+      "targetKinds": [
+        "AssuranceClaim"
+      ],
+      "steps": [
+        {
+          "relation": "supportedByArgument",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-05-REQUIREMENT",
+      "sourceKinds": [
+        "SecurityRequirement"
+      ],
+      "targetKinds": [
+        "AssuranceClaim"
+      ],
+      "steps": [
+        {
+          "relation": "claimsFor",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-06-ASSESSMENT",
+      "sourceKinds": [
+        "AssuranceClaim"
+      ],
+      "targetKinds": [
+        "AssuranceAssessment"
+      ],
+      "steps": [
+        {
+          "relation": "assessesClaim",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-07-CANDIDATE",
+      "sourceKinds": [
+        "AssuranceClaim"
+      ],
+      "targetKinds": [
+        "ReleaseCandidate"
+      ],
+      "steps": [
+        {
+          "relation": "requiresClaim",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-07-DECISION",
+      "sourceKinds": [
+        "AssuranceAssessment"
+      ],
+      "targetKinds": [
+        "ReleaseDecision"
+      ],
+      "steps": [
+        {
+          "relation": "considersAssessment",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-COMPONENT",
+      "sourceKinds": [
+        "Component"
+      ],
+      "targetKinds": [
+        "ControlApplication"
+      ],
+      "steps": [
+        {
+          "relation": "enforcedAt",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-ASSET",
+      "sourceKinds": [
+        "Asset"
+      ],
+      "targetKinds": [
+        "SecurityRequirement"
+      ],
+      "steps": [
+        {
+          "relation": "protects",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-THREAT",
+      "sourceKinds": [
+        "ThreatScenario"
+      ],
+      "targetKinds": [
+        "ControlApplication"
+      ],
+      "steps": [
+        {
+          "relation": "mitigates",
+          "direction": "reverse"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-DESIGN",
+      "sourceKinds": [
+        "DesignDecision"
+      ],
+      "targetKinds": [
+        "ControlApplication"
+      ],
+      "steps": [
+        {
+          "relation": "justifies",
+          "direction": "forward"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    },
+    {
+      "id": "IMP-PATTERN",
+      "sourceKinds": [
+        "PatternApplication"
+      ],
+      "targetKinds": [
+        "ControlApplication"
+      ],
+      "steps": [
+        {
+          "relation": "realizes",
+          "direction": "forward"
+        }
+      ],
+      "changeTypes": [
+        "*"
+      ],
+      "when": "applicable",
+      "propagate": true
+    }
+  ]
+}

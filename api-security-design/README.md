@@ -1,8 +1,8 @@
 # APIセキュリティ設計体系
 
-- 更新日: 2026-11-02
+- 更新日: 2026-11-23
 - 状態: 検討中（独自提案を含む。標準仕様ではない）
-- 範囲: APIセキュリティ設計の基本体系、ケーススタディ、Security Design IR v0.1/v0.2
+- 範囲: APIセキュリティ設計の基本体系、ケーススタディ、Security Design IR v0.1/v0.2、v0.3契約案と検証計画
 
 ## 文書構成
 
@@ -11,8 +11,13 @@
 3. [03_ケーススタディ_注文キャンセルAPI.md](03_ケーススタディ_注文キャンセルAPI.md) — 要求、脅威、設計、テスト、知見
 4. [04_Security_Design_IR.md](04_Security_Design_IR.md) — 3層モデル、メタモデル、型付きグラフ、検証仕様、サンプル
 5. [05_Security_Design_IR_v0.2.md](05_Security_Design_IR_v0.2.md) — 保証論証、C1〜C4、CT-001〜026、Release Gate、凍結基準
+6. [06_Security_Design_IR_v0.3.md](06_Security_Design_IR_v0.3.md) — C5外部参照、C6変更影響、再評価と候補Gateの契約案（Reference）
+7. [07_v0.3_縦断検証計画.md](07_v0.3_縦断検証計画.md) — 注文キャンセルAPIで実装・検証を進める計画、CT-027〜035、境界ケース
+8. [08_Security_Design_IR_v0.3_C6.md](08_Security_Design_IR_v0.3_C6.md) — C6の実装契約、型付き伝播、計画、完了根拠と候補Gate（Reference）
 
 実装と検証結果は[独立試作README](../security-ir-v02-prototype/README.md)と[適合性記録](../security-ir-v02-prototype/CONFORMANCE.md)を参照。文書の設計案と、試作コードで確認した範囲を区別する。
+
+v0.3の整理は参照チャット⑯〜⑱の続き。2026-11-23にC5とC6の初期プロファイル、CT-027〜035、注文キャンセルAPIの合成IR縦断を確認した。[C6の実測と制限](../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)、[C5段階の記録](../security-ir-v02-prototype/EVALUATION-2026-11-23.md)、v0.2の[凍結不可の判断](../security-ir-v02-prototype/EVALUATION-2026-11-07.md)を参照する。
 
 ## この文書の読み方
 
@@ -36,3 +41,6 @@
 
 - 2026-10-30: 基本体系、パターン、ケーススタディ、v0.1 IR案を整理。
 - 2026-11-02: v0.2の保証論証・適合性・Release Gateを分冊し、試作実装と未実装範囲への参照を追加。
+- 2026-11-07: v0.3のC5・C6契約案と縦断検証計画を追加。設計上の期待値と実測報告を分離。
+- 2026-11-23: C5初期実装・CT-027〜030の確認結果と未対応範囲への導線を更新。
+- 2026-11-23: C6の実装契約とCT-031〜035・縦断検証の実測への導線を追加。

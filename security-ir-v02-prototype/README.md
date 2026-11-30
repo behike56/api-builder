@@ -1,6 +1,47 @@
-# Security Design IR v0.2 — 独立適合性検証プロトタイプ
+# Security Design IR v0.2 / v0.3 C5・C6 — 独立検証プロトタイプ
 
-更新: 2026-11-07 / 実装位置: このディレクトリ
+更新: 2026-11-30 / 実装位置: このディレクトリ
+
+## C6と縦断検証（2026-11-23）
+
+旧・新IRと版付きChangeSetからの影響分析、経路・理由・依存付きReassessmentPlan、完了記録と新証拠・保証評価の照合、候補Gateの必須 `changeImpact` チェックを実装しました。初回の縦断検証では全132件、C6追加39件、CT-031〜035が成功しました。
+
+```bash
+.venv/bin/python verify_c6.py
+.venv/bin/python cli.py impact fixtures/v03/c6/pending.json \
+  --candidate RC-001 --baseline fixtures/v03/c6/baseline.json \
+  --change-set fixtures/v03/c6/changes.json \
+  --coverage-policy fixtures/v03/c6/coverage_policy.json --artifact-root fixtures/v03/c6
+.venv/bin/python cli.py release-gate fixtures/v03/c6/refreshed.json \
+  --candidate RC-001 --baseline fixtures/v03/c6/baseline.json \
+  --change-set fixtures/v03/c6/changes.json --completions fixtures/v03/c6/completions.json \
+  --coverage-policy fixtures/v03/c6/coverage_policy.json \
+  --catalogs fixtures/catalogs.json --artifact-root fixtures/v03/c6
+```
+
+`impact`は再評価待ちのため終了2、完了後の`release-gate`はreadyで終了0になります。縦断シナリオは、変更前ready、旧証拠のみreview-required、新証拠だけでもreview-required、再評価完了ready、重大Finding追加blockedです。旧観測・旧評価を保持します。
+
+実装対象は申告変更・直接Evidence論証の合成IRプロファイルです。実API・実CIの真正性や正式なReleaseDecisionは対象外です。`verify_c6.py`は現行版の結果を `reports/c6-current/` に出力します。[実装契約](../api-security-design/08_Security_Design_IR_v0.3_C6.md) · [初回のC6評価](EVALUATION-2026-11-23-C6.md) · [初回の機械可読レポート](reports/c6-2026-11-23/evaluation.json)
+
+resolver版が変わるとC6の計画と完了記録の照合に使う `basisDigest` も変わります。旧版の完了記録を渡すと候補は `blocked` になります。現行版で再評価計画と完了記録を取得してください。同梱の合成フィクスチャは `fixtures/build_c6.py` で再生成済みです。
+
+## C5の外部参照解決
+
+`schemaVersion: 0.3.0-dev` では、ローカルOpenAPI 3.0.x/3.1.xのJSON・YAMLと版付きCoveragePolicyを使って、候補別に必須経路を検査します。v0.3候補Gateは `externalTrace` を必須チェックとして評価します。C5の判定はpartialです。
+
+```bash
+.venv/bin/python verify_c5.py
+.venv/bin/python cli.py trace fixtures/v03/order_cancel.json \
+  --candidate RC-001 --coverage-policy fixtures/v03/coverage_policy.json \
+  --artifact-root fixtures/v03
+.venv/bin/python cli.py release-gate fixtures/v03/order_cancel.json \
+  --candidate RC-001 --catalogs fixtures/catalogs.json \
+  --coverage-policy fixtures/v03/coverage_policy.json --artifact-root fixtures/v03
+```
+
+`ExternalArtifact.uri`には明示したローカルroot配下の `.json`、`.yaml`、`.yml` の相対パスを指定し、`revision` と `contentDigest` はファイルのバイト列から算出した `sha256:<hex>` に設定します。Path Itemの `$ref` は、同一文書の `#/paths/<path>` と、OpenAPI 3.1の `#/components/pathItems/<name>` をたどれます。`$ref` の隣に別のフィールドがある参照や、別文書・Schema Objectへの参照は `unsupported` です。Git版解決、ネットワーク取得、OpenAPI全体の妥当性検査は未対応です。[resolverの契約](../api-security-design/06_Security_Design_IR_v0.3.md#resolverの対応範囲)
+
+`trace`の終了コードはpassが0、failが1、unknownが2です。`validate`は構造を検査します。`verify_c5.py`は現行版の結果を `reports/c5-current/` に出力します。[適合性記録](CONFORMANCE.md) · [C5初回評価](EVALUATION-2026-11-23.md) · [初回の機械可読レポート](reports/c5-2026-11-23/evaluation.json)
 
 ## 最新の検証と凍結判断（2026-11-07）
 
@@ -16,12 +57,12 @@
 
 ## 実行
 
-Python 3.11+ と `jsonschema` が必要です。
+Python 3.11+ と `jsonschema` が必要です。YAML入力と全回帰テストには `PyYAML` も必要です。
 以下はこのディレクトリで実行します。`uv venv` は仮想環境を作成しますが、シェルの `python` コマンドは自動では切り替わりません。
 
 ```bash
 uv venv --python 3.14.2
-uv pip install --python .venv/bin/python 'jsonschema>=4.18'
+uv pip install --python .venv/bin/python 'jsonschema>=4.18' 'PyYAML==6.0.3'
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python cli.py validate fixtures/order_cancel_valid.json \
   --profile review --catalogs fixtures/catalogs.json \

@@ -6,6 +6,8 @@
 
 [文書目次](README.md) · [v0.1メタモデル](04_Security_Design_IR.md) · [試作README](../security-ir-v02-prototype/README.md) · [適合性記録](../security-ir-v02-prototype/CONFORMANCE.md)
 
+後続の外部参照・変更影響の設計案は[v0.3契約案](06_Security_Design_IR_v0.3.md)、最初の実装対象は[縦断検証計画](07_v0.3_縦断検証計画.md)を参照。これらは本書の実装済み範囲を拡張したという報告ではない。
+
 ## 目次
 
 - [位置づけと3層](#位置づけと3層)

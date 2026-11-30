@@ -1,0 +1,28 @@
+{
+  "scenario": "cancelOrder authorization change, unchanged OpenAPI contract",
+  "stages": {
+    "baseline": "ready",
+    "changed-with-old-evidence": "review-required",
+    "new-evidence-without-reviews": "review-required",
+    "reassessed": "ready",
+    "critical-finding": "blocked"
+  },
+  "expectedDecisionsMatch": true,
+  "oldObservationAndAssessmentRecordsUnchanged": true,
+  "oldObservationResult": "pass",
+  "newObservationResult": "pass",
+  "planStableAcrossNewEvidence": true,
+  "allTasksCompleted": true,
+  "completedDerivedEvidence": {
+    "CLAIM-001/EVD-002": {
+      "status": "applicable",
+      "reasons": []
+    }
+  },
+  "completedDerivedClaims": {
+    "CLAIM-001": {
+      "status": "supported",
+      "reasonCodes": []
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "cancelOrder": {
+    "tenantMatch": true,
+    "ownerRequired": false
+  }
+}

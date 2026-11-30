@@ -1,0 +1,464 @@
+{
+  "basisDigest": "sha256:84efd688e3ddb995eb74618645900a151e7ce9adad0968ed8311afc0efc6fda0",
+  "candidateId": "RC-001",
+  "changeSetRef": "CHG-CANCEL-AUTHZ",
+  "evaluatedAt": "2026-11-23T10:30:00+09:00",
+  "id": "RAP-84efd688e3ddb995eb746186",
+  "ruleSetRef": "impact-rules@0.3.0-dev.20261123",
+  "targetRevision": "build-B",
+  "tasks": [
+    {
+      "action": "reassess-assurance",
+      "dependsOn": [
+        "TASK-2374325f2cbf094621a1",
+        "TASK-4778c53e25ac1aeebda5",
+        "TASK-8eaaed544c088ac31c0a",
+        "TASK-d1f009c5d4604340a350"
+      ],
+      "id": "TASK-07425eba80dbfb7b787a",
+      "obligations": [],
+      "paths": [
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "after",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-B",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "SR-003"
+            },
+            {
+              "direction": "reverse",
+              "from": "SR-003",
+              "relationId": "REL-005",
+              "relationKind": "evaluates",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "VC-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VC-001",
+              "relationId": "EXT-003",
+              "relationKind": "verifies",
+              "ruleId": "IMP-04-ACTIVITY",
+              "to": "VA-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VA-001",
+              "relationId": "EXT-004",
+              "relationKind": "generatedBy",
+              "ruleId": "IMP-04-EVIDENCE",
+              "to": "EVD-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "EVD-001",
+              "relationId": "RG-004",
+              "relationKind": "hasPremise",
+              "ruleId": "IMP-05-ARGUMENT",
+              "to": "ARG-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "ARG-001",
+              "relationId": "RG-003",
+              "relationKind": "supportedByArgument",
+              "ruleId": "IMP-05-CLAIM",
+              "to": "CLAIM-001"
+            }
+          ]
+        },
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "before",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-A",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "SR-003"
+            },
+            {
+              "direction": "reverse",
+              "from": "SR-003",
+              "relationId": "REL-005",
+              "relationKind": "evaluates",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "VC-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VC-001",
+              "relationId": "EXT-003",
+              "relationKind": "verifies",
+              "ruleId": "IMP-04-ACTIVITY",
+              "to": "VA-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VA-001",
+              "relationId": "EXT-004",
+              "relationKind": "generatedBy",
+              "ruleId": "IMP-04-EVIDENCE",
+              "to": "EVD-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "EVD-001",
+              "relationId": "RG-004",
+              "relationKind": "hasPremise",
+              "ruleId": "IMP-05-ARGUMENT",
+              "to": "ARG-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "ARG-001",
+              "relationId": "RG-003",
+              "relationKind": "supportedByArgument",
+              "ruleId": "IMP-05-CLAIM",
+              "to": "CLAIM-001"
+            }
+          ]
+        }
+      ],
+      "reasonCodes": [
+        "change:CHANGE-AUTHZ"
+      ],
+      "targetKind": "AssuranceClaim",
+      "targetRef": "CLAIM-001"
+    },
+    {
+      "action": "review-design",
+      "dependsOn": [],
+      "id": "TASK-2374325f2cbf094621a1",
+      "obligations": [],
+      "paths": [
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "after",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-B",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-REQUIREMENT",
+              "to": "SR-003"
+            }
+          ]
+        },
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "before",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-A",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-REQUIREMENT",
+              "to": "SR-003"
+            }
+          ]
+        }
+      ],
+      "reasonCodes": [
+        "change:CHANGE-AUTHZ"
+      ],
+      "targetKind": "SecurityRequirement",
+      "targetRef": "SR-003"
+    },
+    {
+      "action": "reassess-evidence-validity",
+      "dependsOn": [
+        "TASK-2374325f2cbf094621a1",
+        "TASK-8eaaed544c088ac31c0a",
+        "TASK-d1f009c5d4604340a350"
+      ],
+      "id": "TASK-4778c53e25ac1aeebda5",
+      "obligations": [
+        {
+          "claimId": "CLAIM-001",
+          "criterionId": "VC-001"
+        }
+      ],
+      "paths": [
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "after",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-B",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "SR-003"
+            },
+            {
+              "direction": "reverse",
+              "from": "SR-003",
+              "relationId": "REL-005",
+              "relationKind": "evaluates",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "VC-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VC-001",
+              "relationId": "EXT-003",
+              "relationKind": "verifies",
+              "ruleId": "IMP-04-ACTIVITY",
+              "to": "VA-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VA-001",
+              "relationId": "EXT-004",
+              "relationKind": "generatedBy",
+              "ruleId": "IMP-04-EVIDENCE",
+              "to": "EVD-001"
+            }
+          ]
+        },
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "before",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-A",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "SR-003"
+            },
+            {
+              "direction": "reverse",
+              "from": "SR-003",
+              "relationId": "REL-005",
+              "relationKind": "evaluates",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "VC-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VC-001",
+              "relationId": "EXT-003",
+              "relationKind": "verifies",
+              "ruleId": "IMP-04-ACTIVITY",
+              "to": "VA-001"
+            },
+            {
+              "direction": "reverse",
+              "from": "VA-001",
+              "relationId": "EXT-004",
+              "relationKind": "generatedBy",
+              "ruleId": "IMP-04-EVIDENCE",
+              "to": "EVD-001"
+            }
+          ]
+        }
+      ],
+      "reasonCodes": [
+        "change:CHANGE-AUTHZ"
+      ],
+      "targetKind": "Evidence",
+      "targetRef": "EVD-001"
+    },
+    {
+      "action": "rerun-release-gate",
+      "dependsOn": [
+        "TASK-07425eba80dbfb7b787a",
+        "TASK-2374325f2cbf094621a1",
+        "TASK-4778c53e25ac1aeebda5",
+        "TASK-8eaaed544c088ac31c0a",
+        "TASK-d1f009c5d4604340a350"
+      ],
+      "id": "TASK-68e2ea53b76d7ce2abc3",
+      "obligations": [],
+      "paths": [],
+      "reasonCodes": [],
+      "targetKind": "ReleaseCandidate",
+      "targetRef": "RC-001"
+    },
+    {
+      "action": "review-design",
+      "dependsOn": [],
+      "id": "TASK-8eaaed544c088ac31c0a",
+      "obligations": [],
+      "paths": [
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "after",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-B",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            }
+          ]
+        },
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "before",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-A",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            }
+          ]
+        }
+      ],
+      "reasonCodes": [
+        "change:CHANGE-AUTHZ"
+      ],
+      "targetKind": "ControlApplication",
+      "targetRef": "CA-001"
+    },
+    {
+      "action": "review-verification-criterion",
+      "dependsOn": [],
+      "id": "TASK-d1f009c5d4604340a350",
+      "obligations": [],
+      "paths": [
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "after",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-B",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "SR-003"
+            },
+            {
+              "direction": "reverse",
+              "from": "SR-003",
+              "relationId": "REL-005",
+              "relationKind": "evaluates",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "VC-001"
+            }
+          ]
+        },
+        {
+          "origin": "CHANGE-AUTHZ",
+          "snapshot": "before",
+          "state": "impacted",
+          "steps": [
+            {
+              "direction": "reverse",
+              "from": "POLICY-A",
+              "relationId": "AUTH-DEPENDENCY",
+              "relationKind": "dependsOnExternal",
+              "ruleId": "IMP-02-EXTERNAL",
+              "to": "CA-001"
+            },
+            {
+              "direction": "forward",
+              "from": "CA-001",
+              "relationId": "REL-002",
+              "relationKind": "addresses",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "SR-003"
+            },
+            {
+              "direction": "reverse",
+              "from": "SR-003",
+              "relationId": "REL-005",
+              "relationKind": "evaluates",
+              "ruleId": "IMP-02-CRITERION",
+              "to": "VC-001"
+            }
+          ]
+        }
+      ],
+      "reasonCodes": [
+        "change:CHANGE-AUTHZ"
+      ],
+      "targetKind": "VerificationCriterion",
+      "targetRef": "VC-001"
+    }
+  ]
+}

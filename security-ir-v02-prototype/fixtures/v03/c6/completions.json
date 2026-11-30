@@ -1,0 +1,46 @@
+{
+  "planId": "RAP-b7c9579f1b3d76a7b7385443",
+  "basisDigest": "sha256:b7c9579f1b3d76a7b7385443a28fce8e85b16daa4ce9ad633409a7eafaed6a25",
+  "targetRevision": "build-B",
+  "records": [
+    {
+      "id": "RECORD-TASK-2374325f2cbf094621a1",
+      "taskId": "TASK-2374325f2cbf094621a1",
+      "targetRef": "SR-003",
+      "result": "approved",
+      "reviewedBy": "synthetic-reassessment-reviewer",
+      "rationale": "Synthetic review or reassessment, not a real CI attestation",
+      "completedAt": "2026-11-23T10:05:00+09:00"
+    },
+    {
+      "id": "RECORD-TASK-4778c53e25ac1aeebda5",
+      "taskId": "TASK-4778c53e25ac1aeebda5",
+      "targetRef": "EVD-001",
+      "result": "approved",
+      "reviewedBy": "synthetic-reassessment-reviewer",
+      "rationale": "Synthetic review or reassessment, not a real CI attestation",
+      "completedAt": "2026-11-23T10:15:00+09:00",
+      "evidenceIds": [
+        "EVD-002"
+      ]
+    },
+    {
+      "id": "RECORD-TASK-8eaaed544c088ac31c0a",
+      "taskId": "TASK-8eaaed544c088ac31c0a",
+      "targetRef": "CA-001",
+      "result": "approved",
+      "reviewedBy": "synthetic-reassessment-reviewer",
+      "rationale": "Synthetic review or reassessment, not a real CI attestation",
+      "completedAt": "2026-11-23T10:05:00+09:00"
+    },
+    {
+      "id": "RECORD-TASK-d1f009c5d4604340a350",
+      "taskId": "TASK-d1f009c5d4604340a350",
+      "targetRef": "VC-001",
+      "result": "approved",
+      "reviewedBy": "synthetic-reassessment-reviewer",
+      "rationale": "Synthetic review or reassessment, not a real CI attestation",
+      "completedAt": "2026-11-23T10:05:00+09:00"
+    }
+  ]
+}

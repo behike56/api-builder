@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent
 SCHEMA = json.loads((ROOT / 'schema.json').read_text(encoding='utf-8'))
+SCHEMA_V03 = json.loads((ROOT / 'schema-v03.json').read_text(encoding='utf-8'))
 
 RELATIONS = {
     'protects': (('SecurityRequirement',), ('Asset',)),
@@ -41,6 +42,13 @@ RELATIONS = {
     'tracksRisk': (('ReleaseCandidate',), ('ResidualRisk',)),
 }
 
+EXTERNAL_RELATIONS = {
+    'definedIn': (('ExternalElement',), ('ExternalArtifact',)),
+    'appliesTo': (('SecurityRequirement',), ('ExternalElement',)),
+    'dependsOnExternal': (('ControlApplication', 'SecurityRequirement', 'VerificationCriterion',
+                           'Component', 'SecurityPolicy', 'Assumption'), ('ExternalElement',)),
+}
+
 @dataclass(frozen=True)
 class Finding:
     code: str
@@ -50,8 +58,9 @@ class Finding:
 
 
 def validate_schema(doc: dict) -> list[Finding]:
+    schema = SCHEMA_V03 if isinstance(doc, dict) and doc.get('schemaVersion') == '0.3.0-dev' else SCHEMA
     findings = [Finding('schema-validation-failed', '/' + '/'.join(str(p) for p in e.absolute_path), e.message)
-                for e in Draft202012Validator(SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER).iter_errors(doc)]
+                for e in Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER).iter_errors(doc)]
     if findings:
         return findings
     timestamps = {'AssuranceAssessment': 'assessedAt', 'Evidence': 'observedAt',
@@ -91,6 +100,8 @@ def validate_graph(doc: dict, *, profile: str = 'review', catalogs: dict | None 
             findings.append(Finding('dangling-reference', e['id'], 'missing endpoint'))
             continue
         pairs = RELATIONS.get(e['kind'])
+        if doc['schemaVersion'] == '0.3.0-dev':
+            pairs = pairs or EXTERNAL_RELATIONS.get(e['kind'])
         if not pairs:
             findings.append(Finding('unknown-relation-type', e['id'], e['kind']))
             continue
@@ -99,6 +110,19 @@ def validate_graph(doc: dict, *, profile: str = 'review', catalogs: dict | None 
             findings.append(Finding('invalid-relation-source', e['id'], source_kind))
         if target_kind not in pairs[1]:
             findings.append(Finding('invalid-relation-target', e['id'], target_kind))
+        if e['kind'] == 'dependsOnExternal':
+            attributes = e.get('attributes', {})
+            if (attributes.get('certainty') not in ('confirmed', 'potential')
+                    or not isinstance(attributes.get('rationale'), str) or not attributes['rationale'].strip()
+                    or not isinstance(attributes.get('reviewedBy'), str) or not attributes['reviewedBy'].strip()):
+                findings.append(Finding('invalid-external-dependency', e['id'],
+                                        'certainty, rationale and reviewedBy are required'))
+    for n in nodes:
+        if n['kind'] == 'ExternalElement':
+            membership = [e for e in relations if e['kind'] == 'definedIn' and e['source'] == n['id']]
+            if len(membership) != 1:
+                findings.append(Finding('invalid-artifact-membership', n['id'],
+                                        f'expected one definedIn relation, got {len(membership)}'))
     if profile != 'draft':
         for n in nodes:
             if n['kind'] == 'SecurityRequirement' and n['status'] != 'retired':
@@ -285,7 +309,12 @@ def evaluate_release_gate(checks: dict[str, str], *, required_checks: frozenset[
 
 
 def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict | None = None,
-                               evidence_registry: dict | None = None) -> dict:
+                               evidence_registry: dict | None = None,
+                               coverage_policy: dict | None = None,
+                               artifact_root: str | Path | None = None,
+                               baseline_doc: dict | None = None, change_set: dict | None = None,
+                               impact_rules: dict | None = None, completions: dict | None = None,
+                               baseline_artifact_root: str | Path | None = None) -> dict:
     """Derive gate checks from a candidate's linked IR records.
 
     Records and completeness declarations are input assertions, not authenticated facts.
@@ -299,6 +328,11 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
     candidate = nodes.get(candidate_id)
     if not candidate or candidate['kind'] != 'ReleaseCandidate':
         raise ValueError('unknown release candidate')
+    if doc['schemaVersion'] != '0.3.0-dev' and (
+            any(value is not None for value in (baseline_doc, change_set, impact_rules, completions))
+            or any(key in candidate['attributes'] for key in ('changeSetRef', 'impactRuleSetRef'))):
+        return {'candidateId': candidate_id, 'decision': 'unknown', 'checks': {},
+                'reasons': ['change-impact-requires-v03']}
     relations = doc['relations']
     graph_results = validate_graph(doc, profile='review', catalogs=catalogs)
     graph_problems = [p for p in graph_results
@@ -329,14 +363,37 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
         return {'candidateId': candidate_id, 'policyRef': ref, 'decision': 'unknown',
                 'checks': {}, 'reasons': ['required-checks-missing-or-invalid']}
 
-    checks: dict[str, str] = {name: 'pass' for name in REQUIRED_RELEASE_CHECKS}
-    details: dict[str, list[str]] = {name: [] for name in REQUIRED_RELEASE_CHECKS}
+    checks: dict[str, str] = {name: 'pass' for name in sorted(REQUIRED_RELEASE_CHECKS)}
+    details: dict[str, list[str]] = {name: [] for name in sorted(REQUIRED_RELEASE_CHECKS)}
     rank = {'pass': 0, 'unknown': 1, 'review': 2, 'fail': 3}
 
     def mark(name: str, result: str, reason: str) -> None:
         if rank[result] > rank[checks[name]]:
             checks[name] = result
         details[name].append(reason)
+
+    c6 = None
+    impacted_evidence = set()
+    assurance_snapshot = {'evidence': {}, 'claims': {}}
+    if doc['schemaVersion'] == '0.3.0-dev' and (
+            attrs.get('changeSetRef') or baseline_doc is not None or change_set is not None
+            or impact_rules is not None or completions is not None):
+        from change_impact import analyze_changes
+        c6 = analyze_changes(baseline_doc, doc, change_set, candidate_id, rules=impact_rules,
+                             artifact_root=artifact_root, baseline_artifact_root=baseline_artifact_root,
+                             coverage_policy=coverage_policy)
+        baseline_records = set(c6.get('baselineRecordIds', []))
+        impacted_evidence = {row['targetRef'] for row in c6['affected']
+                             if row['kind'] == 'Evidence' and row['state'] == 'impacted'
+                             and row['targetRef'] in baseline_records}
+
+    def current_assessments(records):
+        # Keep history while selecting the current target. Fall back only for stale diagnostics.
+        if doc['schemaVersion'] != '0.3.0-dev':
+            return records
+        matching = [n for n in records if n['attributes'].get('targetRevision') == attrs['artifactRevision']]
+        design_matching = [n for n in matching if n['attributes'].get('designRevision') == attrs['designRevision']]
+        return design_matching or matching or records
 
     from application_audit import audit_traceability, affected_by_changes
     impact = affected_by_changes(doc, attrs.get('changedDependencies', []))
@@ -403,6 +460,8 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
                 changed_dependencies=set(impact['affected']))
             if eid in impact['evidence']:
                 derived = {'status': 'needs-review', 'reasons': ['ir-dependency-changed']}
+            if eid in impacted_evidence:
+                derived = {'status': 'needs-review', 'reasons': ['c6-impact-reassessment-required']}
             if 'maxEvidenceAgeSeconds' in policy_attrs:
                 observed = evidence.get('observedAt')
                 evaluated = attrs.get('evaluatedAt')
@@ -415,9 +474,11 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
                         mark('freshness', 'review', f'{eid}: evidence-expired-or-future')
                         derived = {'status': 'needs-review', 'reasons': ['evidence-expired-or-future']}
             validity.append(derived['status'])
+            assurance_snapshot['evidence'][claim_id + '/' + eid] = dict(derived)
             recorded = [n for n in doc['nodes'] if n['kind'] == 'EvidenceValidityAssessment'
                         and eid in targets(n['id'], 'assessesEvidence')
                         and claim_id in targets(n['id'], 'forClaim')]
+            recorded = current_assessments(recorded)
             if len(recorded) != 1:
                 mark('evidence', 'unknown', f'{eid}: validity-assessment-cardinality')
             elif recorded[0]['status'] != 'approved':
@@ -449,8 +510,10 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
                                   covered_scope=set.intersection(*(set(nodes[e]['attributes']['scope'])
                                                                    for e in evidence_for_claim)))
         conclusion = assessment['status']
+        assurance_snapshot['claims'][claim_id] = dict(assessment)
         recorded = [n for n in doc['nodes'] if n['kind'] == 'AssuranceAssessment'
                     and claim_id in targets(n['id'], 'assessesClaim')]
+        recorded = current_assessments(recorded)
         if len(recorded) != 1:
             mark('claims', 'unknown', f'{claim_id}: assurance-assessment-cardinality')
             mark('freshness', 'unknown', f'{claim_id}: assurance-assessment-missing')
@@ -488,13 +551,32 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
         elif (risk['treatment'] != 'accepted' or not risk.get('approvedBy')
               or nodes[rid]['status'] != 'approved'):
             mark('risks', 'review', f'{rid}: approval-pending')
-    decision = evaluate_release_gate(checks, required_checks=frozenset(required))
+    external_trace = None
+    if doc['schemaVersion'] == '0.3.0-dev':
+        from external_traceability import audit_external_traceability
+        external_trace = audit_external_traceability(
+            doc, candidate_id, coverage_policy=coverage_policy, artifact_root=artifact_root)
+        checks['externalTrace'] = external_trace['check']
+        details['externalTrace'] = external_trace['reasons']
+    reassessment = None
+    if c6 is not None:
+        from change_impact import evaluate_reassessment
+        reassessment = evaluate_reassessment(c6, doc, completions, assurance_snapshot, gate_checks=checks)
+        checks['changeImpact'] = reassessment['check']
+        details['changeImpact'] = reassessment['reasons']
+    gate_checks = frozenset(required) | ({'externalTrace'} if external_trace is not None else set())
+    if c6 is not None:
+        gate_checks |= {'changeImpact'}
+    decision = evaluate_release_gate(checks, required_checks=gate_checks)
     return {'candidateId': candidate_id, 'policyRef': ref, 'decision': decision,
             'checks': checks, 'details': details,
             'basis': {'requiredClaims': claim_ids, 'evidence': sorted(evidence_ids),
                       'changeImpact': impact,
                       'findings': targets(candidate_id, 'tracksFinding'),
-                      'risks': targets(candidate_id, 'tracksRisk')}}
+                      'risks': targets(candidate_id, 'tracksRisk')},
+            **({'externalTrace': external_trace} if external_trace is not None else {}),
+            **({'impactReport': c6, 'reassessment': reassessment,
+                'derivedAssurance': assurance_snapshot} if c6 is not None else {})}
 
 
 def conformance_report(doc: dict, profile: str='review', catalogs: dict | None=None) -> dict:
@@ -505,7 +587,9 @@ def conformance_report(doc: dict, profile: str='review', catalogs: dict | None=N
                   else 'structurally-conformant')
     return {
         'conclusion': conclusion,
-        'reportVersion': '0.1.0', 'targetSpecification': 'security-design-ir@0.2.0-rc1',
+        'reportVersion': '0.1.0',
+        'targetSpecification': ('security-design-ir@0.3.0-dev' if doc.get('schemaVersion') == '0.3.0-dev'
+                                else 'security-design-ir@0.2.0-rc1'),
         'profile': profile,
         'modelDigestSHA256': hashlib.sha256(json.dumps(doc, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
         'summary': {'findings': len(results), 'errors': error_count},
