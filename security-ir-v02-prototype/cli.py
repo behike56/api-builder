@@ -19,9 +19,9 @@ def load_optional(path):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('command',choices=['validate','release-gate','trace','impact'])
-    parser.add_argument('document')
-    parser.add_argument('--profile',choices=['draft','review','release'],default='review')
+    parser.add_argument('command',choices=['validate','release-gate','trace','impact','ci-evidence'])
+    parser.add_argument('document', nargs='?')
+    parser.add_argument('--profile',choices=['draft','review','release','ci-pilot'],default='review')
     parser.add_argument('--catalogs')
     parser.add_argument('--evidence-registry', help='Independent evidence records for policies that require them')
     parser.add_argument('--output')
@@ -33,7 +33,29 @@ def main():
     parser.add_argument('--change-set', help='Revision-bound C6 ChangeSet JSON')
     parser.add_argument('--impact-rules', help='Versioned C6 rules (defaults to bundled rules)')
     parser.add_argument('--completions', help='Plan-bound reassessment completion records')
+    parser.add_argument('--ci-manifest', help='Signed pilot observation JSON')
+    parser.add_argument('--ci-bundle', help='GitHub Artifact Attestations Sigstore bundle')
+    parser.add_argument('--ci-trust-policy', help='Independently supplied expected GitHub invocation JSON')
+    parser.add_argument('--ci-trusted-root', help='Independently obtained Sigstore trust root')
     args=parser.parse_args()
+    ci_import = args.command == 'ci-evidence'
+    ci_gate = args.command == 'release-gate' and args.profile == 'ci-pilot'
+    ci_inputs = (args.ci_manifest, args.ci_bundle, args.ci_trust_policy, args.ci_trusted_root)
+    if not ci_import and not args.document:
+        parser.error('document is required')
+    if ci_import and args.document:
+        parser.error('ci-evidence creates a pilot candidate and takes no document')
+    if not ci_gate and (args.profile == 'ci-pilot' or (not ci_import and any(ci_inputs))):
+        parser.error('pilot evidence requires ci-evidence or release-gate --profile ci-pilot')
+    if ci_import:
+        from ci_evidence import prepare_candidate, verify_observation
+
+        observation = verify_observation(*ci_inputs)
+        report = observation.report()
+        if observation.manifest is not None:
+            report.update(prepare_candidate(observation))
+        write_result(report, args.output)
+        raise SystemExit(0 if observation.manifest is not None else {'fail': 1, 'unknown': 2}[observation.check])
     doc=json.loads(Path(args.document).read_text(encoding='utf-8'))
     catalogs=json.loads(Path(args.catalogs).read_text(encoding='utf-8')) if args.catalogs else None
     evidence_registry=json.loads(Path(args.evidence_registry).read_text(encoding='utf-8')) if args.evidence_registry else None
@@ -66,15 +88,23 @@ def main():
                                           baseline_doc=baseline, change_set=change_set, impact_rules=rules,
                                           completions=completions,
                                           baseline_artifact_root=args.baseline_artifact_root)
+        if ci_gate:
+            from ci_evidence import apply_ci_check, verify_observation
+
+            report = apply_ci_check(doc, args.candidate, report, verify_observation(*ci_inputs))
         exit_code={'ready':0,'blocked':1,'review-required':2,'unknown':2}[report['decision']]
     else:
         report=conformance_report(doc,args.profile,catalogs)
         exit_code={'structurally-conformant':0, 'non-conformant':1, 'indeterminate':2}[report['conclusion']]
+    write_result(report, args.output)
+    raise SystemExit(exit_code)
+
+
+def write_result(report, output):
     payload=json.dumps(report,indent=2,ensure_ascii=False,sort_keys=True)+'\n'
-    if args.output:
-        Path(args.output).write_text(payload,encoding='utf-8')
+    if output:
+        Path(output).write_text(payload,encoding='utf-8')
     else:
         print(payload)
-    raise SystemExit(exit_code)
 
 if __name__=='__main__':main()

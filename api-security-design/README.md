@@ -14,6 +14,7 @@
 6. [06_Security_Design_IR_v0.3.md](06_Security_Design_IR_v0.3.md) — C5外部参照、C6変更影響、再評価と候補Gateの契約案（Reference）
 7. [07_v0.3_縦断検証計画.md](07_v0.3_縦断検証計画.md) — 注文キャンセルAPIで実装・検証を進める計画、CT-027〜035、境界ケース
 8. [08_Security_Design_IR_v0.3_C6.md](08_Security_Design_IR_v0.3_C6.md) — C6の実装契約、型付き伝播、計画、完了根拠と候補Gate（Reference）
+9. [09_Security_Design_IR_CI_Pilot.md](09_Security_Design_IR_CI_Pilot.md) — 注文キャンセルAPIの署名付きCI証拠と候補Gate
 
 実装と検証結果は[独立試作README](../security-ir-v02-prototype/README.md)と[適合性記録](../security-ir-v02-prototype/CONFORMANCE.md)を参照。文書の設計案と、試作コードで確認した範囲を区別する。
 

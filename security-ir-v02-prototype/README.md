@@ -2,6 +2,10 @@
 
 更新: 2026-11-30 / 実装位置: このディレクトリ
 
+## CI証拠パイロット
+
+`ci-evidence` は署名付きHTTP観測を候補IRへ取り込みます。`release-gate --profile ci-pilot` は署名と対象コミットを再検証し、候補判定に必須の `ciEvidence` を追加します。[設計・実行手順](../api-security-design/09_Security_Design_IR_CI_Pilot.md)
+
 ## C6と縦断検証（2026-11-23）
 
 旧・新IRと版付きChangeSetからの影響分析、経路・理由・依存付きReassessmentPlan、完了記録と新証拠・保証評価の照合、候補Gateの必須 `changeImpact` チェックを実装しました。初回の縦断検証では全132件、C6追加39件、CT-031〜035が成功しました。

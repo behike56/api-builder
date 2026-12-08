@@ -1,0 +1,60 @@
+name: Security Design IR CI pilot
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  exercise:
+    if: github.repository_id == '1442853346' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      verdict: ${{ steps.observe.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: observe
+        name: Exercise cancelOrder over loopback
+        run: |
+          verdict=$(python3 security-ir-v02-prototype/ci_pilot.py manifest.json)
+          printf 'verdict=%s\n' "$verdict" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: pilot-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: manifest.json
+          if-no-files-found: error
+
+  attest:
+    needs: exercise
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: pilot-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+      - uses: actions/attest@c32b4b8b198b65d0bd9d63490e847ff7b53989d4 # v4.0.0
+        id: sign
+        with:
+          subject-path: evidence/manifest.json
+      - name: Store bundle with the manifest
+        env:
+          BUNDLE: ${{ steps.sign.outputs.bundle-path }}
+        run: cp "$BUNDLE" evidence/bundle.json
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: pilot-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+      - name: Report a measured authorization failure
+        if: needs.exercise.outputs.verdict != 'pass'
+        run: exit 1
