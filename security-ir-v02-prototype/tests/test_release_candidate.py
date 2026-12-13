@@ -1,16 +1,15 @@
 """Regression cases for IR-derived Release Gate decisions."""
 import copy
 import json
-import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from engine import evaluate_release_candidate, validate_graph
+from security_design_ir.core.engine import evaluate_release_candidate, validate_graph
 
-BASE = json.loads((ROOT / 'fixtures/release_candidate_valid.json').read_text())
-CATALOGS = json.loads((ROOT / 'fixtures/catalogs.json').read_text())
+ROOT = Path(__file__).resolve().parents[1]
+
+BASE = json.loads((ROOT / 'testdata/release_candidate_valid.json').read_text())
+CATALOGS = json.loads((ROOT / 'testdata/catalogs.json').read_text())
 
 
 def node(doc, node_id):

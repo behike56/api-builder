@@ -16,9 +16,9 @@
 8. [08_Security_Design_IR_v0.3_C6.md](08_Security_Design_IR_v0.3_C6.md) — C6の実装契約、型付き伝播、計画、完了根拠と候補Gate（Reference）
 9. [09_Security_Design_IR_CI_Pilot.md](09_Security_Design_IR_CI_Pilot.md) — 注文キャンセルAPIの署名付きCI証拠と候補Gate
 
-実装と検証結果は[独立試作README](../security-ir-v02-prototype/README.md)と[適合性記録](../security-ir-v02-prototype/CONFORMANCE.md)を参照。文書の設計案と、試作コードで確認した範囲を区別する。
+実装と検証結果は[独立試作README](../../security-ir-v02-prototype/README.md)と[適合性記録](../../security-ir-v02-prototype/CONFORMANCE.md)を参照。文書の設計案と、試作コードで確認した範囲を区別する。
 
-v0.3の整理は参照チャット⑯〜⑱の続き。2026-11-23にC5とC6の初期プロファイル、CT-027〜035、注文キャンセルAPIの合成IR縦断を確認した。[C6の実測と制限](../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)、[C5段階の記録](../security-ir-v02-prototype/EVALUATION-2026-11-23.md)、v0.2の[凍結不可の判断](../security-ir-v02-prototype/EVALUATION-2026-11-07.md)を参照する。
+v0.3の整理は参照チャット⑯〜⑱の続き。2026-11-23にC5とC6の初期プロファイル、CT-027〜035、注文キャンセルAPIの合成IR縦断を確認した。[C6の実測と制限](../../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)、[C5段階の記録](../../security-ir-v02-prototype/EVALUATION-2026-11-23.md)、v0.2の[凍結不可の判断](../../security-ir-v02-prototype/EVALUATION-2026-11-07.md)を参照する。
 
 ## この文書の読み方
 

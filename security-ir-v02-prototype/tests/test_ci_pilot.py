@@ -7,17 +7,16 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from change_impact import assurance_basis
-from ci_evidence import (CANDIDATE, PREDICATE, TRUST_IDENTITY, apply_ci_check,
+from security_design_ir.core.change_impact import assurance_basis
+from security_design_ir.adapters.ci_evidence import (CANDIDATE, PREDICATE, TRUST_IDENTITY, apply_ci_check,
                          prepare_candidate, verify_observation)
-from ci_pilot import (CASES, CLAIM, CRITERION, ENVIRONMENT, FIXTURES, OPENAPI,
+from security_design_ir.adapters.ci_pilot import (CASES, CLAIM, CRITERION, ENVIRONMENT, FIXTURES, OPENAPI,
                       OPERATION, REPOSITORY, REPOSITORY_ID, SOURCE_REF, WORKFLOW,
                       observe_cases, sha256)
-from cli import main
-from engine import evaluate_release_candidate
+from security_design_ir.adapters.cli import main
+from security_design_ir.core.engine import evaluate_release_candidate
 
+ROOT = Path(__file__).resolve().parents[1]
 
 class PilotTests(unittest.TestCase):
     def setUp(self):
@@ -46,8 +45,8 @@ class PilotTests(unittest.TestCase):
         }))
         self.trusted_root.write_text('{}')
         self.inputs = (self.manifest_path, self.bundle, self.policy, self.trusted_root)
-        self.catalogs = json.loads((ROOT / 'fixtures/catalogs.json').read_text())
-        self.run_patcher = patch('ci_evidence.subprocess.run', side_effect=self.verify_stub)
+        self.catalogs = json.loads((ROOT / 'testdata/catalogs.json').read_text())
+        self.run_patcher = patch('security_design_ir.adapters.ci_evidence.subprocess.run', side_effect=self.verify_stub)
         self.run = self.run_patcher.start()
         self.addCleanup(self.run_patcher.stop)
         self.sign()
@@ -183,7 +182,7 @@ class PilotTests(unittest.TestCase):
         flags = ['--ci-manifest', str(self.manifest_path), '--ci-bundle', str(self.bundle),
                  '--ci-trust-policy', str(self.policy), '--ci-trusted-root', str(self.trusted_root),
                  '--output', str(out)]
-        with patch.object(sys, 'argv', ['cli.py', 'ci-evidence', *flags]):
+        with patch.object(sys, 'argv', ['main.py', 'ci-evidence', *flags]):
             with self.assertRaises(SystemExit) as exited:
                 main()
             self.assertEqual(exited.exception.code, 0)
@@ -191,8 +190,8 @@ class PilotTests(unittest.TestCase):
         doc, coverage = self.root / 'candidate.json', self.root / 'coverage.json'
         doc.write_text(json.dumps(prepared['document']))
         coverage.write_text(json.dumps(prepared['coveragePolicy']))
-        argv = ['cli.py', 'release-gate', str(doc), '--profile', 'ci-pilot',
-                '--candidate', CANDIDATE, '--catalogs', str(ROOT / 'fixtures/catalogs.json'),
+        argv = ['main.py', 'release-gate', str(doc), '--profile', 'ci-pilot',
+                '--candidate', CANDIDATE, '--catalogs', str(ROOT / 'testdata/catalogs.json'),
                 '--coverage-policy', str(coverage), '--artifact-root', str(FIXTURES), *flags]
         with patch.object(sys, 'argv', argv):
             with self.assertRaises(SystemExit) as exited:

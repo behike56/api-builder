@@ -8,7 +8,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-from ci_pilot import (CASES, CLAIM, CLAIM_TEXT, CRITERION, ENVIRONMENT, FIXTURES,
+from security_design_ir.adapters.ci_pilot import (CASES, CLAIM, CLAIM_TEXT, CRITERION, ENVIRONMENT, FIXTURES,
                       OPERATION, REPOSITORY, REPOSITORY_ID, SCOPE, SOURCE_REF,
                       WORKFLOW, sha256)
 
@@ -293,8 +293,8 @@ def _candidate_check(doc, candidate_id, report, observation):
 
 
 def apply_ci_check(doc, candidate_id, report, observation):
-    from change_impact import assurance_basis
-    from engine import evaluate_release_gate
+    from security_design_ir.core.change_impact import assurance_basis
+    from security_design_ir.core.engine import evaluate_release_gate
 
     ci_check, reason = _candidate_check(doc, candidate_id, report, observation)
     checks = dict(report['checks'], ciEvidence=ci_check)

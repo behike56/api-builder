@@ -43,18 +43,18 @@ path・methodで対象操作が解決できても、指定したoperationIdが�
 このディレクトリで、既存のjsonschema入り仮想環境を使う。新規依存は追加していない。
 
 ```bash
-.venv/bin/python verify_c5.py
-.venv/bin/python cli.py trace fixtures/v03/order_cancel.json \
-  --candidate RC-001 --coverage-policy fixtures/v03/coverage_policy.json \
-  --artifact-root fixtures/v03
-.venv/bin/python cli.py release-gate fixtures/v03/order_cancel.json \
-  --candidate RC-001 --catalogs fixtures/catalogs.json \
-  --coverage-policy fixtures/v03/coverage_policy.json --artifact-root fixtures/v03
+make verify-c5
+.venv/bin/python cmd/ir/main.py trace testdata/v03/order_cancel.json \
+  --candidate RC-001 --coverage-policy testdata/v03/coverage_policy.json \
+  --artifact-root testdata/v03
+.venv/bin/python cmd/ir/main.py release-gate testdata/v03/order_cancel.json \
+  --candidate RC-001 --catalogs testdata/catalogs.json \
+  --coverage-policy testdata/v03/coverage_policy.json --artifact-root testdata/v03
 ```
 
 `trace`の終了コードはpassが0、failが1、unknownが2。`release-gate`は従来どおりreadyが0、blockedが1、review-required / unknownが2。`validate`は構造検査であり、外部取得やCoveragePolicyによる網羅性検査は行わない。
 
-`verify_c5.py`は[専用レポート](reports/c5-2026-11-23/evaluation.json)、[全テストログ](reports/c5-2026-11-23/tests.txt)、[追跡結果](reports/c5-2026-11-23/trace.json)、[候補Gate結果](reports/c5-2026-11-23/gate.json)を保存する。入力ソース・フィクスチャのSHA-256も記録する。v0.2の歴史的な測定結果は上書きしない。
+`make verify-c5` は再実行結果と入力ソース・フィクスチャのSHA-256を `reports/current/c5/` に保存する。当時の[専用レポート](reports/c5-2026-11-23/evaluation.json)、[全テストログ](reports/c5-2026-11-23/tests.txt)、[追跡結果](reports/c5-2026-11-23/trace.json)、[候補Gate結果](reports/c5-2026-11-23/gate.json)も保存している。
 
 ## 実測
 

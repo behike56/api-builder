@@ -8,16 +8,16 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from engine import SCHEMA_V03, evaluate_release_candidate, validate_graph, validate_schema
-from external_traceability import POLICY_SCHEMA, audit_external_traceability, resolve_operation
+from security_design_ir.core.engine import SCHEMA_V03, evaluate_release_candidate, validate_graph, validate_schema
+from security_design_ir.core.external_traceability import POLICY_SCHEMA, audit_external_traceability, resolve_operation
 from jsonschema import Draft202012Validator
 
-FIXTURES = ROOT / 'fixtures/v03'
+ROOT = Path(__file__).resolve().parents[1]
+
+FIXTURES = ROOT / 'testdata/v03'
 BASE = json.loads((FIXTURES / 'order_cancel.json').read_text())
 POLICY = json.loads((FIXTURES / 'coverage_policy.json').read_text())
-CATALOGS = json.loads((ROOT / 'fixtures/catalogs.json').read_text())
+CATALOGS = json.loads((ROOT / 'testdata/catalogs.json').read_text())
 SPEC = json.loads((FIXTURES / 'orders.openapi.json').read_text())
 ORDER_PATH = '/orders/{orderId}:cancel'
 YAML_SPEC = b'''\
@@ -380,8 +380,8 @@ class ExternalTraceabilityTests(unittest.TestCase):
                     node(doc, 'ART-001')['attributes']['uri'] = 'missing.json'
                 source.write_text(json.dumps(doc))
                 policy.write_text(json.dumps(self.policy))
-                result = subprocess.run([sys.executable, str(ROOT / 'cli.py'), command, str(source),
-                                         '--candidate', 'RC-001', '--catalogs', str(ROOT / 'fixtures/catalogs.json'),
+                result = subprocess.run([sys.executable, str(ROOT / 'cmd/ir/main.py'), command, str(source),
+                                         '--candidate', 'RC-001', '--catalogs', str(ROOT / 'testdata/catalogs.json'),
                                          '--coverage-policy', str(policy), '--artifact-root', str(self.root),
                                          '--output', str(output)], capture_output=True, text=True)
                 self.assertEqual(result.returncode, code, result.stderr)

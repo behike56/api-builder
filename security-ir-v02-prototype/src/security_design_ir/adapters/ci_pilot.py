@@ -9,10 +9,9 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 from threading import Thread
 
-FIXTURES = Path(__file__).resolve().parent / 'fixtures/v03'
+FIXTURES = Path(__file__).resolve().parents[3] / 'testdata/v03'
 OPENAPI = FIXTURES / 'orders.openapi.json'
 REPOSITORY = 'behike56/api-builder'
 REPOSITORY_ID = '1442853346'
@@ -105,7 +104,3 @@ def main(output):
     }
     Path(output).write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print('pass' if manifest['cases'] == CASES else 'fail')
-
-
-if __name__ == '__main__':
-    main(sys.argv[1])

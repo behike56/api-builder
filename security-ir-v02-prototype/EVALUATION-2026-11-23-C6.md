@@ -4,7 +4,7 @@
 
 **C6の申告変更・直接Evidence論証のプロファイルを実装し、CT-031〜035と注文キャンセルAPIの合成IR縦断検証を完了した。全132テスト成功。** C5・C1〜C4の未対応範囲と、v0.2全面凍結不可の判断は継続する。
 
-[実装契約](../api-security-design/08_Security_Design_IR_v0.3_C6.md) · [実行手順](README.md) · [機械可読レポート](reports/c6-2026-11-23/evaluation.json)
+[実装契約](../docs/api-security-design/08_Security_Design_IR_v0.3_C6.md) · [実行手順](README.md) · [機械可読レポート](reports/c6-2026-11-23/evaluation.json)
 
 ## 1. 変更内容
 
@@ -21,7 +21,7 @@ CLIに `impact` を追加し、`release-gate` にbaseline、ChangeSet、ルー�
 プロトタイプのディレクトリで、既存の仮想環境を使う。新しい依存ライブラリは追加していない。
 
 ```bash
-.venv/bin/python verify_c6.py
+make verify-c6
 ```
 
 このコマンドは全回帰、スキーマ検査、固定した縦断シナリオを実行する。成功時は終了0で、テストログ・中間結果・入力ソースとフィクスチャのSHA-256を専用ディレクトリに保存する。終了0はこの合成プロファイルの検証成功を意味する。
@@ -29,27 +29,27 @@ CLIに `impact` を追加し、`release-gate` にbaseline、ChangeSet、ルー�
 個別に影響と未完了Gateを確認する場合は次を実行する。両コマンドとも、再評価待ちを表す終了2が期待結果である。
 
 ```bash
-.venv/bin/python cli.py impact fixtures/v03/c6/pending.json \
-  --candidate RC-001 --baseline fixtures/v03/c6/baseline.json \
-  --change-set fixtures/v03/c6/changes.json \
-  --coverage-policy fixtures/v03/c6/coverage_policy.json \
-  --artifact-root fixtures/v03/c6
-.venv/bin/python cli.py release-gate fixtures/v03/c6/pending.json \
-  --candidate RC-001 --baseline fixtures/v03/c6/baseline.json \
-  --change-set fixtures/v03/c6/changes.json \
-  --coverage-policy fixtures/v03/c6/coverage_policy.json \
-  --catalogs fixtures/catalogs.json --artifact-root fixtures/v03/c6
+.venv/bin/python cmd/ir/main.py impact testdata/v03/c6/pending.json \
+  --candidate RC-001 --baseline testdata/v03/c6/baseline.json \
+  --change-set testdata/v03/c6/changes.json \
+  --coverage-policy testdata/v03/c6/coverage_policy.json \
+  --artifact-root testdata/v03/c6
+.venv/bin/python cmd/ir/main.py release-gate testdata/v03/c6/pending.json \
+  --candidate RC-001 --baseline testdata/v03/c6/baseline.json \
+  --change-set testdata/v03/c6/changes.json \
+  --coverage-policy testdata/v03/c6/coverage_policy.json \
+  --catalogs testdata/catalogs.json --artifact-root testdata/v03/c6
 ```
 
 再評価後の候補判定は、次のコマンドでready・終了0になる。
 
 ```bash
-.venv/bin/python cli.py release-gate fixtures/v03/c6/refreshed.json \
-  --candidate RC-001 --baseline fixtures/v03/c6/baseline.json \
-  --change-set fixtures/v03/c6/changes.json \
-  --coverage-policy fixtures/v03/c6/coverage_policy.json \
-  --completions fixtures/v03/c6/completions.json \
-  --catalogs fixtures/catalogs.json --artifact-root fixtures/v03/c6
+.venv/bin/python cmd/ir/main.py release-gate testdata/v03/c6/refreshed.json \
+  --candidate RC-001 --baseline testdata/v03/c6/baseline.json \
+  --change-set testdata/v03/c6/changes.json \
+  --coverage-policy testdata/v03/c6/coverage_policy.json \
+  --completions testdata/v03/c6/completions.json \
+  --catalogs testdata/catalogs.json --artifact-root testdata/v03/c6
 ```
 
 別の旧版rootを使う場合は `--baseline-artifact-root`、同梱以外の版付きルールを指定する場合は `--impact-rules` を使う。明示指定したルールファイルを取得できない場合、既定ルールへ黙って切り替えない。

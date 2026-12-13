@@ -3,8 +3,8 @@ import copy
 import json
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-BASE = json.loads((HERE / 'release_candidate_valid.json').read_text())
+TESTDATA = Path(__file__).resolve().parents[1] / 'testdata'
+BASE = json.loads((TESTDATA / 'release_candidate_valid.json').read_text())
 next(n for n in BASE['nodes'] if n['id'] == 'RP-001')['attributes'].update(
     evidenceRegistryRequired=True, completeTraceRequired=True)
 
@@ -34,7 +34,7 @@ def complete_path(doc, suffix, requirement, asset, control, criterion, evidence,
 
 
 def save(name, doc):
-    (HERE / name).write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    (TESTDATA / name).write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
 
 order = copy.deepcopy(BASE)
 complete_path(order, 'ORDER', 'SR-003', 'AST-001', 'CA-001', 'VC-001',

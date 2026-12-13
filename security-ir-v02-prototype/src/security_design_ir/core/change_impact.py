@@ -7,17 +7,16 @@ from collections import defaultdict, deque
 from datetime import datetime
 import hashlib
 import json
-from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from external_traceability import RESOLVER_VERSION, resolve_external_element
+from security_design_ir.core.external_traceability import RESOLVER_VERSION, resolve_external_element
+from security_design_ir.resources import load_json_resource
 
-ROOT = Path(__file__).resolve().parent
-CHANGE_SCHEMA = json.loads((ROOT / 'change-set.schema.json').read_text())
-RULE_SCHEMA = json.loads((ROOT / 'impact-rules.schema.json').read_text())
-COMPLETION_SCHEMA = json.loads((ROOT / 'reassessment-completions.schema.json').read_text())
-DEFAULT_RULES = json.loads((ROOT / 'impact-rules.json').read_text())
+CHANGE_SCHEMA = load_json_resource('change-set.schema.json')
+RULE_SCHEMA = load_json_resource('impact-rules.schema.json')
+COMPLETION_SCHEMA = load_json_resource('reassessment-completions.schema.json')
+DEFAULT_RULES = load_json_resource('impact-rules.json')
 ANALYZER_VERSION = 'change-impact@0.3.0-dev.20261123'
 DESIGN_KINDS = frozenset(('Asset', 'SecurityRequirement', 'ControlApplication', 'Component',
                           'VerificationCriterion', 'ThreatScenario', 'SecurityPolicy',
@@ -218,7 +217,7 @@ def analyze_changes(before_doc, after_doc, change_set, candidate_id, *, rules=No
     Graph changes in the design projection are also detected. Complete coverage
     of real code changes remains an input declaration, not a proven property.
     """
-    from engine import validate_graph
+    from security_design_ir.core.engine import validate_graph
 
     report = {'analyzerVersion': ANALYZER_VERSION, 'candidateId': candidate_id,
               'check': 'unknown', 'unresolved': [], 'violations': [], 'origins': [],

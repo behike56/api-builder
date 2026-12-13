@@ -4,7 +4,7 @@
 
 更新日: 2026-11-02 / 仮想システムでの設計検討（実APIの実装・テスト済みではない）
 
-このケースの一部を[縮小IRフィクスチャ](../security-ir-v02-prototype/fixtures/order_cancel_valid.json)で表す。試作の[構造検査結果](../security-ir-v02-prototype/conformance-valid.json)は、以下の全要求・脅威・テスト案の網羅や実APIの安全性を示さない。保証・リリース判定の境界は[v0.2文書](05_Security_Design_IR_v0.2.md)を参照。
+このケースの一部を[縮小IRフィクスチャ](../../security-ir-v02-prototype/testdata/order_cancel_valid.json)で表す。試作の[構造検査結果](../../security-ir-v02-prototype/reports/conformance-valid.json)は、以下の全要求・脅威・テスト案の網羅や実APIの安全性を示さない。保証・リリース判定の境界は[v0.2文書](05_Security_Design_IR_v0.2.md)を参照。
 
 ## 1. 前提
 

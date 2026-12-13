@@ -2,10 +2,11 @@
 
 APIセキュリティ設計の整理案、注文キャンセルAPIの仮想ケース、Security Design IR v0.2の独立試作を収録します。
 
-- [設計文書の目次](api-security-design/README.md) — 8軸、原則、制御、7群21候補、ケーススタディ、IR v0.1/v0.2、v0.3契約案
-- [試作の実行手順](security-ir-v02-prototype/README.md) — JSON Schema、評価器、フィクスチャ、テスト
+- [設計文書の目次](docs/api-security-design/README.md) — 8軸、原則、制御、7群21候補、ケーススタディ、IR v0.1/v0.2、v0.3契約案
+- [試作の実行手順](security-ir-v02-prototype/README.md#実行) — CLIの起動、テスト、凍結監査、C5・C6の再実行
 - [適合性と凍結判断](security-ir-v02-prototype/CONFORMANCE.md) — C1〜C4の実装範囲と残課題
-- [v0.3の契約案](api-security-design/06_Security_Design_IR_v0.3.md)、[C6実装契約](api-security-design/08_Security_Design_IR_v0.3_C6.md)、[縦断検証計画](api-security-design/07_v0.3_縦断検証計画.md) — 外部参照と変更影響・再評価を初期プロファイルで実装
+- [v0.3の契約案](docs/api-security-design/06_Security_Design_IR_v0.3.md)、[C6実装契約](docs/api-security-design/08_Security_Design_IR_v0.3_C6.md)、[縦断検証計画](docs/api-security-design/07_v0.3_縦断検証計画.md) — 外部参照と変更影響・再評価を初期プロファイルで実装
+- [CI証拠パイロット](docs/api-security-design/09_Security_Design_IR_CI_Pilot.md) — 署名付き観測の取り込みと候補Gateの実行手順
 
 本リポジトリのIRは独自の試行仕様です。試作テストの成功は実システムの安全性やv0.2全面適合を意味しません。
 

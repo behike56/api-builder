@@ -195,7 +195,7 @@ JSON Schema例の型の枠組み（**部分例**）:
 }
 ```
 
-この部分例自体は実行対象ではない。現行の[v0.2 JSON Schema](../security-ir-v02-prototype/schema.json)は一部のノード属性を検査するが、ここに挙げた全エンティティ・多重度・遷移を網羅しない。
+この部分例自体は実行対象ではない。現行の[v0.2 JSON Schema](../../security-ir-v02-prototype/src/security_design_ir/schemas/schema.json)は一部のノード属性を検査するが、ここに挙げた全エンティティ・多重度・遷移を網羅しない。
 
 ## 9. Assurance・証拠
 
@@ -237,4 +237,4 @@ Evidenceに少なくとも `artifactRef`, `subjectRevision`, `environmentRef`, `
 
 ### 現時点の状態
 
-本書のv0.1メタモデルとR-001〜010は**設計案**。現行[v0.2試作](../security-ir-v02-prototype/README.md)には動作する部分スキーマと評価器があり、2026-11-02に45件の試作テスト成功を確認した。これは本書の全ルールの実装、実システムの安全性、v0.2全面適合を意味しない。差分と凍結基準は[v0.2文書](05_Security_Design_IR_v0.2.md)と[適合性記録](../security-ir-v02-prototype/CONFORMANCE.md)を参照。
+本書のv0.1メタモデルとR-001〜010は**設計案**。現行[v0.2試作](../../security-ir-v02-prototype/README.md)には動作する部分スキーマと評価器があり、2026-11-02に45件の試作テスト成功を確認した。これは本書の全ルールの実装、実システムの安全性、v0.2全面適合を意味しない。差分と凍結基準は[v0.2文書](05_Security_Design_IR_v0.2.md)と[適合性記録](../../security-ir-v02-prototype/CONFORMANCE.md)を参照。

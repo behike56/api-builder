@@ -2,13 +2,10 @@
 import copy
 import json
 from pathlib import Path
-import sys
+from security_design_ir.core.change_impact import DEFAULT_RULES, analyze_changes, assurance_basis, change_digest, rule_digest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from change_impact import DEFAULT_RULES, analyze_changes, assurance_basis, change_digest, rule_digest
-
-OUT = ROOT / 'fixtures/v03/c6'
+OUT = ROOT / 'testdata/v03/c6'
 
 
 def node(doc, node_id):
@@ -22,12 +19,12 @@ def save(name, value):
 def build():
     import hashlib
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / 'orders.openapi.json').write_bytes((ROOT / 'fixtures/v03/orders.openapi.json').read_bytes())
+    (OUT / 'orders.openapi.json').write_bytes((ROOT / 'testdata/v03/orders.openapi.json').read_bytes())
     for label, value in (('A', {'tenantMatch': True, 'ownerRequired': False}),
                          ('B', {'tenantMatch': True, 'ownerRequired': True})):
         save(f'auth-policy-{label}.json', {'cancelOrder': value})
-    baseline = json.loads((ROOT / 'fixtures/v03/order_cancel.json').read_text())
-    baseline_policy = json.loads((ROOT / 'fixtures/v03/coverage_policy.json').read_text())
+    baseline = json.loads((ROOT / 'testdata/v03/order_cancel.json').read_text())
+    baseline_policy = json.loads((ROOT / 'testdata/v03/coverage_policy.json').read_text())
     node(baseline, 'RC-001')['attributes']['evaluatedAt'] = '2026-11-23T09:30:00+09:00'
     node(baseline, 'EVD-001')['attributes']['observedAt'] = '2026-11-23T09:00:00+09:00'
     node(baseline, 'AA-001')['attributes']['designRevision'] = 3
