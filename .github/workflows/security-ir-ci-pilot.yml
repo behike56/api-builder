@@ -21,7 +21,7 @@ jobs:
       - id: observe
         name: Exercise cancelOrder over loopback
         run: |
-          verdict=$(python3 security-ir-v02-prototype/ci_pilot.py manifest.json)
+          verdict=$(python3 security-ir-v02-prototype/cmd/ci_pilot/main.py manifest.json)
           printf 'verdict=%s\n' "$verdict" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:

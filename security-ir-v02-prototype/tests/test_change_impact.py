@@ -8,15 +8,16 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from change_impact import (DEFAULT_RULES, analyze_changes, change_digest, rule_digest,
+from security_design_ir.core.change_impact import (DEFAULT_RULES, analyze_changes, change_digest, rule_digest,
                            CHANGE_SCHEMA, RULE_SCHEMA, COMPLETION_SCHEMA)
-from engine import evaluate_release_candidate
+from security_design_ir.core.engine import evaluate_release_candidate
+from security_design_ir.resources import load_json_resource
 from jsonschema import Draft202012Validator
 
-FIXTURES = ROOT / 'fixtures/v03/c6'
-CATALOGS = json.loads((ROOT / 'fixtures/catalogs.json').read_text())
+ROOT = Path(__file__).resolve().parents[1]
+
+FIXTURES = ROOT / 'testdata/v03/c6'
+CATALOGS = json.loads((ROOT / 'testdata/catalogs.json').read_text())
 
 
 def node(doc, node_id):
@@ -336,7 +337,7 @@ class ChangeImpactTests(unittest.TestCase):
                 self.assertNotEqual(result['decision'], 'ready')
 
     def test_explicit_c6_request_cannot_be_silently_ignored_for_v02_input(self):
-        doc = json.loads((ROOT / 'fixtures/release_candidate_valid.json').read_text())
+        doc = json.loads((ROOT / 'testdata/release_candidate_valid.json').read_text())
         result = evaluate_release_candidate(doc, 'RC-001', catalogs=CATALOGS,
                                              baseline_doc=self.before, change_set=self.change)
         self.assertEqual(result['decision'], 'unknown')
@@ -522,7 +523,7 @@ class ChangeImpactTests(unittest.TestCase):
         result = self.analyze()
         for filename, output in (('impact-report.schema.json', result), ('reassessment-plan.schema.json', result['plan'])):
             with self.subTest(schema=filename):
-                schema = json.loads((ROOT / filename).read_text())
+                schema = load_json_resource(filename)
                 Draft202012Validator.check_schema(schema)
                 Draft202012Validator(schema).validate(output)
         ids = {task['id'] for task in result['plan']['tasks']}
@@ -541,8 +542,8 @@ class ChangeImpactTests(unittest.TestCase):
                     node(doc, 'F-001')['attributes'].update(severity='critical', disposition='open')
                 source, output = self.root / 'input.json', self.root / 'report.json'
                 source.write_text(json.dumps(doc))
-                args = [sys.executable, str(ROOT / 'cli.py'), command, str(source), '--candidate', 'RC-001',
-                        '--catalogs', str(ROOT / 'fixtures/catalogs.json'), '--coverage-policy', str(FIXTURES / 'coverage_policy.json'),
+                args = [sys.executable, str(ROOT / 'cmd/ir/main.py'), command, str(source), '--candidate', 'RC-001',
+                        '--catalogs', str(ROOT / 'testdata/catalogs.json'), '--coverage-policy', str(FIXTURES / 'coverage_policy.json'),
                         '--artifact-root', str(self.root), '--baseline', str(FIXTURES / 'baseline.json'),
                         '--change-set', str(FIXTURES / 'changes.json'), '--output', str(output)]
                 if mode in ('fresh', 'blocked'):

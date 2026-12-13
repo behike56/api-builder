@@ -2,7 +2,7 @@
 
 更新日: 2026-11-23 / 状態: **申告変更・直接Evidence論証のプロファイルを実装し、合成IRで縦断検証済み**
 
-本書は実装担当者向けのReferenceである。[v0.3の設計案](06_Security_Design_IR_v0.3.md)のC6を、現在の入出力・伝播・完了条件へ具体化する。実測と要件別の証拠は[C6評価報告](../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)を参照する。正式な仕様凍結・適合認定・リリース承認を示すものではない。
+本書は実装担当者向けのReferenceである。[v0.3の設計案](06_Security_Design_IR_v0.3.md)のC6を、現在の入出力・伝播・完了条件へ具体化する。実測と要件別の証拠は[C6評価報告](../../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)を参照する。正式な仕様凍結・適合認定・リリース承認を示すものではない。
 
 ## 1. 処理の境界
 
@@ -16,12 +16,12 @@
 
 | 成果物 | 形式と正本 |
 | --- | --- |
-| 旧・新IR | [schema-v03.json](../security-ir-v02-prototype/schema-v03.json) |
-| ChangeSet | [change-set.schema.json](../security-ir-v02-prototype/change-set.schema.json) |
-| ImpactRuleSet | [impact-rules.schema.json](../security-ir-v02-prototype/impact-rules.schema.json)、[同梱ルール](../security-ir-v02-prototype/impact-rules.json) |
-| ImpactReport | [impact-report.schema.json](../security-ir-v02-prototype/impact-report.schema.json) |
-| ReassessmentPlan | [reassessment-plan.schema.json](../security-ir-v02-prototype/reassessment-plan.schema.json) |
-| 完了記録 | [reassessment-completions.schema.json](../security-ir-v02-prototype/reassessment-completions.schema.json) |
+| 旧・新IR | [schema-v03.json](../../security-ir-v02-prototype/src/security_design_ir/schemas/schema-v03.json) |
+| ChangeSet | [change-set.schema.json](../../security-ir-v02-prototype/src/security_design_ir/schemas/change-set.schema.json) |
+| ImpactRuleSet | [impact-rules.schema.json](../../security-ir-v02-prototype/src/security_design_ir/schemas/impact-rules.schema.json)、[同梱ルール](../../security-ir-v02-prototype/src/security_design_ir/schemas/impact-rules.json) |
+| ImpactReport | [impact-report.schema.json](../../security-ir-v02-prototype/src/security_design_ir/schemas/impact-report.schema.json) |
+| ReassessmentPlan | [reassessment-plan.schema.json](../../security-ir-v02-prototype/src/security_design_ir/schemas/reassessment-plan.schema.json) |
+| 完了記録 | [reassessment-completions.schema.json](../../security-ir-v02-prototype/src/security_design_ir/schemas/reassessment-completions.schema.json) |
 
 ChangeSetの `from` と `to` はdesign ID・revision、実装artifactRevision、subject、environmentRefを固定する。各変更は旧・新ExternalElementのIDを参照する。外部成果物のrevisionとlocatorは、そのノードおよび `definedIn` から解決するため、ChangeSetに重複して正本化しない。
 

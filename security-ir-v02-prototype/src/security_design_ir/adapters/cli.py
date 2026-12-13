@@ -1,10 +1,10 @@
-"""CLI: python cli.py validate fixtures/order_cancel_valid.json --profile review --catalogs fixtures/catalogs.json"""
+"""Parse CLI inputs and write Security Design IR evaluation results."""
 import argparse
 import json
 from pathlib import Path
-from engine import conformance_report, evaluate_release_candidate
-from external_traceability import audit_external_traceability
-from change_impact import analyze_changes
+from security_design_ir.core.engine import conformance_report, evaluate_release_candidate
+from security_design_ir.core.external_traceability import audit_external_traceability
+from security_design_ir.core.change_impact import analyze_changes
 
 
 def load_optional(path):
@@ -48,7 +48,7 @@ def main():
     if not ci_gate and (args.profile == 'ci-pilot' or (not ci_import and any(ci_inputs))):
         parser.error('pilot evidence requires ci-evidence or release-gate --profile ci-pilot')
     if ci_import:
-        from ci_evidence import prepare_candidate, verify_observation
+        from security_design_ir.adapters.ci_evidence import prepare_candidate, verify_observation
 
         observation = verify_observation(*ci_inputs)
         report = observation.report()
@@ -89,7 +89,7 @@ def main():
                                           completions=completions,
                                           baseline_artifact_root=args.baseline_artifact_root)
         if ci_gate:
-            from ci_evidence import apply_ci_check, verify_observation
+            from security_design_ir.adapters.ci_evidence import apply_ci_check, verify_observation
 
             report = apply_ci_check(doc, args.candidate, report, verify_observation(*ci_inputs))
         exit_code={'ready':0,'blocked':1,'review-required':2,'unknown':2}[report['decision']]
@@ -106,5 +106,3 @@ def write_result(report, output):
         Path(output).write_text(payload,encoding='utf-8')
     else:
         print(payload)
-
-if __name__=='__main__':main()

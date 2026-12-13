@@ -12,8 +12,9 @@ from urllib.parse import unquote
 
 from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parent
-POLICY_SCHEMA = json.loads((ROOT / 'coverage-policy.schema.json').read_text())
+from security_design_ir.resources import load_json_resource
+
+POLICY_SCHEMA = load_json_resource('coverage-policy.schema.json')
 RESOLVER_VERSION = 'openapi-local@0.3.0-dev.20261130'
 METHODS = frozenset(('get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace'))
 MAX_ARTIFACT_BYTES = 2 * 1024 * 1024
@@ -218,7 +219,7 @@ def resolve_external_element(artifact, element, artifact_root):
             spec = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
         else:
             try:
-                from openapi_yaml import load_openapi_yaml
+                from security_design_ir.core.openapi_yaml import load_openapi_yaml
             except ModuleNotFoundError as exc:
                 if exc.name != 'yaml':
                     raise
@@ -330,7 +331,7 @@ def audit_external_traceability(doc, candidate_id, *, coverage_policy=None, arti
     Missing policy/source is unknown; a confirmed missing required trace is fail.
     This result is a mandatory extra Gate check for 0.3.0-dev documents.
     """
-    from engine import validate_graph
+    from security_design_ir.core.engine import validate_graph
 
     report = {'candidateId': candidate_id, 'resolverVersion': RESOLVER_VERSION,
               'check': 'unknown', 'reasons': [], 'resolutions': [], 'rows': []}

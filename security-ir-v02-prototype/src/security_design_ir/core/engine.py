@@ -13,9 +13,10 @@ import hashlib
 
 from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parent
-SCHEMA = json.loads((ROOT / 'schema.json').read_text(encoding='utf-8'))
-SCHEMA_V03 = json.loads((ROOT / 'schema-v03.json').read_text(encoding='utf-8'))
+from security_design_ir.resources import load_json_resource
+
+SCHEMA = load_json_resource('schema.json')
+SCHEMA_V03 = load_json_resource('schema-v03.json')
 
 RELATIONS = {
     'protects': (('SecurityRequirement',), ('Asset',)),
@@ -378,7 +379,7 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
     if doc['schemaVersion'] == '0.3.0-dev' and (
             attrs.get('changeSetRef') or baseline_doc is not None or change_set is not None
             or impact_rules is not None or completions is not None):
-        from change_impact import analyze_changes
+        from security_design_ir.core.change_impact import analyze_changes
         c6 = analyze_changes(baseline_doc, doc, change_set, candidate_id, rules=impact_rules,
                              artifact_root=artifact_root, baseline_artifact_root=baseline_artifact_root,
                              coverage_policy=coverage_policy)
@@ -395,7 +396,7 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
         design_matching = [n for n in matching if n['attributes'].get('designRevision') == attrs['designRevision']]
         return design_matching or matching or records
 
-    from application_audit import audit_traceability, affected_by_changes
+    from security_design_ir.core.application_audit import audit_traceability, affected_by_changes
     impact = affected_by_changes(doc, attrs.get('changedDependencies', []))
     if impact['unknown']:
         mark('freshness', 'unknown', 'unknown-changed-dependencies: ' + ', '.join(impact['unknown']))
@@ -553,14 +554,14 @@ def evaluate_release_candidate(doc: dict, candidate_id: str, *, catalogs: dict |
             mark('risks', 'review', f'{rid}: approval-pending')
     external_trace = None
     if doc['schemaVersion'] == '0.3.0-dev':
-        from external_traceability import audit_external_traceability
+        from security_design_ir.core.external_traceability import audit_external_traceability
         external_trace = audit_external_traceability(
             doc, candidate_id, coverage_policy=coverage_policy, artifact_root=artifact_root)
         checks['externalTrace'] = external_trace['check']
         details['externalTrace'] = external_trace['reasons']
     reassessment = None
     if c6 is not None:
-        from change_impact import evaluate_reassessment
+        from security_design_ir.core.change_impact import evaluate_reassessment
         reassessment = evaluate_reassessment(c6, doc, completions, assurance_snapshot, gate_checks=checks)
         checks['changeImpact'] = reassessment['check']
         details['changeImpact'] = reassessment['reasons']

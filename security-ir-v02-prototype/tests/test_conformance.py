@@ -5,18 +5,17 @@ it is NOT a third-party security certification.
 """
 import copy
 import json
-import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
-from engine import (FourValue, validate_schema, validate_graph, evaluate_argument,
+from security_design_ir.core.engine import (FourValue, validate_schema, validate_graph, evaluate_argument,
                     count_distinct_evidence, evaluate_applicability, assess_claim,
                     evaluate_release_gate)
 
-BASE = json.loads((ROOT/'fixtures/order_cancel_valid.json').read_text())
-CATALOGS = json.loads((ROOT/'fixtures/catalogs.json').read_text())
+ROOT = Path(__file__).resolve().parents[1]
+
+BASE = json.loads((ROOT/'testdata/order_cancel_valid.json').read_text())
+CATALOGS = json.loads((ROOT/'testdata/catalogs.json').read_text())
 
 def codes(doc, catalogs=CATALOGS):
     return {x.code for x in validate_graph(doc, catalogs=catalogs)}
@@ -144,7 +143,7 @@ class ConformanceTests(unittest.TestCase):
         self.assertIn('invalid-claim-argument-cardinality',codes(doc))
 
     def test_property_no_catalog_not_structural_pass(self):
-        from engine import conformance_report
+        from security_design_ir.core.engine import conformance_report
         self.assertEqual(conformance_report(copy.deepcopy(BASE),catalogs={})['conclusion'], 'indeterminate')
 
     def test_property_permutation_invariance(self):

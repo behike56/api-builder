@@ -1,22 +1,20 @@
 """Public gate regression: false-ready cases found during the freeze audit."""
 import copy
 import json
-import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from engine import evaluate_release_candidate
-from run_pilots import CATALOGS, EVIDENCE_REGISTRY, PILOTS
+from security_design_ir.core.engine import evaluate_release_candidate
+from scripts.run_pilots import CATALOGS, EVIDENCE_REGISTRY, PILOTS
 
+ROOT = Path(__file__).resolve().parents[1]
 
 def node(doc, identifier):
     return next(n for n in doc['nodes'] if n['id'] == identifier)
 
 
 def load(name='pilot_multistage_approval.json'):
-    return json.loads((ROOT / 'fixtures' / name).read_text())
+    return json.loads((ROOT / 'testdata' / name).read_text())
 
 
 def gate(doc, registry=EVIDENCE_REGISTRY):

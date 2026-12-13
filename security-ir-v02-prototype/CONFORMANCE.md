@@ -4,7 +4,7 @@
 
 ## CI証拠パイロットのローカル検証
 
-全148件が成功しました。ループバックの実HTTPテストで、所有者の取消成立と別テナントの取消拒否・状態維持を確認しました。CLIテストでは署名検証器の応答を模擬し、正常、改変、対象不一致、証拠欠落、レビュー未完了の候補判定を確認しました。C5・C6の回帰と5段階のC6縦断シナリオも成功しました。パイロットのGitHub Actionsによる証拠発行とGateの往復は、レビュー済みコミットでの実行が必要です。[設計・実行手順](../api-security-design/09_Security_Design_IR_CI_Pilot.md)
+全148件が成功しました。ループバックの実HTTPテストで、所有者の取消成立と別テナントの取消拒否・状態維持を確認しました。CLIテストでは署名検証器の応答を模擬し、正常、改変、対象不一致、証拠欠落、レビュー未完了の候補判定を確認しました。C5・C6の回帰と5段階のC6縦断シナリオも成功しました。パイロットのGitHub Actionsによる証拠発行とGateの往復は、レビュー済みコミットでの実行が必要です。[設計・実行手順](../docs/api-security-design/09_Security_Design_IR_CI_Pilot.md)
 
 GitHub CLIの公開署名付き成果物でも、workflow・参照・コミットを固定した実署名検証と、バイト列の変更を `fail` に分類する挙動を確認しました。[公式の検証例](https://github.com/cli/cli#verifying-the-integrity-of-downloaded-releases)
 
@@ -19,13 +19,13 @@ GitHub CLIの公開署名付き成果物でも、workflow・参照・コミッ�
 | C5-05、08 | YAMLとPath Item参照を使ったCLIの `trace` はpass、候補Gateはready。参照が不正ならblocked、別文書などの対応外参照がある場合はunknown |
 | C6-08、09 | 旧resolverの完了記録では `completion-context-invalid-or-stale` でblocked。現行版の合成完了記録で縦断シナリオの再評価完了時にready |
 
-再現には `.venv/bin/python verify_c5.py` と `.venv/bin/python verify_c6.py` を使います。別文書参照、Schema Objectの参照、Git版解決、OpenAPI全体の妥当性検査、実API・実CI接続は未確認または未対応です。[現行resolverの契約](../api-security-design/06_Security_Design_IR_v0.3.md#resolverの対応範囲) · [実行手順](README.md)
+再現には `make verify-c5` と `make verify-c6` を使います。別文書参照、Schema Objectの参照、Git版解決、OpenAPI全体の妥当性検査、実API・実CI接続は未確認または未対応です。[現行resolverの契約](../docs/api-security-design/06_Security_Design_IR_v0.3.md#resolverの対応範囲) · [実行手順](README.md)
 
 ## C6と縦断検証の判定（2026-11-23）
 
 全132件（既存93＋C6追加39件）、CT-001〜035が成功しました。C6-01〜09について、版・対応・型付き伝播・不確実性・再評価経路・観測不変・保証/Gate接続・再現性を確認しています。注文キャンセルAPIの認可変更から、旧証拠の保留、新証拠・評価の追加、計画完了、Gate再判定までを合成IRで検証しました。
 
-再現は `.venv/bin/python verify_c6.py`。[C6評価報告](EVALUATION-2026-11-23-C6.md)と[要件別の機械可読証拠](reports/c6-2026-11-23/evaluation.json)を参照してください。全API/CI・全アダプターの適合や、第三者による独立認定を主張しません。実差分の完全性、署名・権限、完全な子Claim論証、正式なReleaseDecision等は引き続き未対応です。
+再現は `make verify-c6`。[C6評価報告](EVALUATION-2026-11-23-C6.md)と[要件別の機械可読証拠](reports/c6-2026-11-23/evaluation.json)を参照してください。全API/CI・全アダプターの適合や、第三者による独立認定を主張しません。実差分の完全性、署名・権限、完全な子Claim論証、正式なReleaseDecision等は引き続き未対応です。
 
 ## C5追加の判定（2026-11-23）
 
@@ -41,9 +41,9 @@ YAML・`$ref`・Git版解決・完全なOpenAPI妥当性検査・Policyや成果
 
 同一Evidenceの重複票、IR変更のGateへの未伝播、別候補による経路補完、台帳の環境・scope・依存未照合、廃止証拠・未承認リスクの通過を修正しました。任意Policyで証拠の時間期限を検査します。C1〜C4は全てpartialです。規範本文の欠落、完全な論証の未統合、証拠真正性・独立性・権限・一覧完全性・実API/CI・ReleaseDecisionは引き続きブロッカーです。
 
-再現は `.venv/bin/python verify_freeze.py`。[最新の実測・契約・凍結ブロッカー](EVALUATION-2026-11-07.md)と[監査JSON](reports/freeze-audit-2026-11-07.json)を現在の判定根拠とします。以下は2026-11-03以前の検証履歴で、54件などの値は当時の測定です。歴史的な `rc1` 表記やschema IDは全面適合したRCの発行を意味しません。
+再現は `make verify-freeze`。再実行の監査JSONは `reports/current/freeze/evaluation.json` に保存します。v0.2の凍結判断の根拠は[2026-11-07の実測・契約・凍結ブロッカー](EVALUATION-2026-11-07.md)と[当時の監査JSON](reports/freeze-audit-2026-11-07.json)にあります。以下は2026-11-03以前の検証履歴で、54件などの値は当時の測定です。歴史的な `rc1` 表記やschema IDは全面適合したRCの発行を意味しません。
 
-[設計文書](../api-security-design/05_Security_Design_IR_v0.2.md) · [実行手順](README.md) · [テスト](tests/test_conformance.py)
+[設計文書](../docs/api-security-design/05_Security_Design_IR_v0.2.md) · [実行手順](README.md) · [テスト](tests/test_conformance.py)
 
 ## 目次
 
@@ -95,15 +95,15 @@ YAML・`$ref`・Git版解決・完全なOpenAPI妥当性検査・Policyや成果
 
 ```bash
 python -m unittest discover -s tests -v
-python cli.py validate fixtures/order_cancel_valid.json --catalogs fixtures/catalogs.json
-python cli.py validate fixtures/order_cancel_valid.json
+python cmd/ir/main.py validate testdata/order_cancel_valid.json --catalogs testdata/catalogs.json
+python cmd/ir/main.py validate testdata/order_cancel_valid.json
 ```
 
 後者は期待どおり外部参照未解決で**終了コード2**となります。
 
 ## 今回の実装と実測（2026-11-02）
 
-追加された `security-ir-v02-prototype` を直接調査。変更前に既存33件が成功。`schema.json` に ReleasePolicy と候補・評価記録の属性制約を追加し、`engine.py` に候補IRからの判定導出、`cli.py` に `release-gate` コマンドを追加した。`fixtures/release_candidate_valid.json` と回帰テスト12件を追加。JSON Schema Draft 2020-12としてスキーマを検査し、45件を実行して45件成功（0.098秒）。正常候補のCLI結果は `ready`（終了0）、旧revision候補は `review-required`、反証Evidenceと重大open Findingは `blocked`、未承認リスクは `review-required`、ポリシー版不一致・必須チェック欠落・外部カタログ未解決は `unknown`。
+追加された `security-ir-v02-prototype` を直接調査。変更前に既存33件が成功。`schema.json` に ReleasePolicy と候補・評価記録の属性制約を追加し、`engine.py` に候補IRからの判定導出、`cli.py` に `release-gate` コマンドを追加した。`testdata/release_candidate_valid.json` と回帰テスト12件を追加。JSON Schema Draft 2020-12としてスキーマを検査し、45件を実行して45件成功（0.098秒）。正常候補のCLI結果は `ready`（終了0）、旧revision候補は `review-required`、反証Evidenceと重大open Findingは `blocked`、未承認リスクは `review-required`、ポリシー版不一致・必須チェック欠落・外部カタログ未解決は `unknown`。
 
 | 領域 | 現在の到達点 | 残る制約 |
 |---|---|---|

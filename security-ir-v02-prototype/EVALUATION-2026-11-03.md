@@ -1,18 +1,23 @@
 # v0.2適合性・API適用・有効性の実測
 
-検証日: 2026-11-03。対象はこのディレクトリの独立試作器と `../api-security-design/05_Security_Design_IR_v0.2.md`。別ルートの `build-api/security_design_ir` は独立した v0.1/v0.2 試作であり、同じスキーマ・判定器ではない。
+検証日: 2026-11-03。対象はこのディレクトリの独立試作器と `../docs/api-security-design/05_Security_Design_IR_v0.2.md`。別ルートの `build-api/security_design_ir` は独立した v0.1/v0.2 試作であり、同じスキーマ・判定器ではない。
 
 ## 再現手順と実行結果
 
+現在の配置では、リポジトリルートから次の手順で実行します。
+
 ```sh
-security-ir-v02-prototype/.venv/bin/python security-ir-v02-prototype/fixtures/build_pilots.py
-security-ir-v02-prototype/.venv/bin/python -m unittest discover -s security-ir-v02-prototype/tests -v
-security-ir-v02-prototype/.venv/bin/python security-ir-v02-prototype/run_pilots.py
-security-ir-v02-prototype/.venv/bin/python security-ir-v02-prototype/cli.py validate security-ir-v02-prototype/fixtures/pilot_multistage_approval.json --catalogs security-ir-v02-prototype/fixtures/catalogs.json --profile review
-security-ir-v02-prototype/.venv/bin/python security-ir-v02-prototype/cli.py release-gate security-ir-v02-prototype/fixtures/pilot_multistage_approval.json --catalogs security-ir-v02-prototype/fixtures/catalogs.json --evidence-registry security-ir-v02-prototype/fixtures/evidence_registry.json --candidate RC-001
+cd security-ir-v02-prototype
+make build-pilots
+make test
+make run-pilots
+.venv/bin/python cmd/ir/main.py validate testdata/pilot_multistage_approval.json \
+  --catalogs testdata/catalogs.json --profile review
+.venv/bin/python cmd/ir/main.py release-gate testdata/pilot_multistage_approval.json \
+  --catalogs testdata/catalogs.json --evidence-registry testdata/evidence_registry.json --candidate RC-001
 ```
 
-2026-11-03 の実行では54件成功（既存51件と追加3件）。独立試作器 `build-api/security_design_ir` は同日42件成功。`api-builder` のシステム Python 3.9 は `jsonschema` がなくテスト収集に失敗したため、同梱 `.venv` の Python 3.14.2 を使用した。3件の合成IRはReview構造検査で findings 0、試験用の別ファイル台帳を渡した候補判定は `ready`。出力は `test-results.txt` と `pilot-results.json`。Policy が要求する台帳は `fixtures/evidence_registry.json` に置いた試験用の値で、実CIから独立取得した記録ではない。
+2026-11-03 の実行では54件成功（既存51件と追加3件）。独立試作器 `build-api/security_design_ir` は同日42件成功。`api-builder` のシステム Python 3.9 は `jsonschema` がなくテスト収集に失敗したため、同梱 `.venv` の Python 3.14.2 を使用した。3件の合成IRはReview構造検査で findings 0、試験用の別ファイル台帳を渡した候補判定は `ready`。出力は `test-results.txt` と `pilot-results.json`。Policy が要求する台帳は `testdata/evidence_registry.json` に置いた試験用の値で、実CIから独立取得した記録ではない。
 
 ## C1〜C4とCTの到達点
 
@@ -31,7 +36,7 @@ CT-001〜026はテスト名を全件確認し、同梱環境で26/26成功。C1�
 
 ## 3ケースの追跡と変更影響
 
-合成フィクスチャは `fixtures/pilot_order_cancel.json`、`pilot_sensitive_read.json`、`pilot_multistage_approval.json`。実アプリケーションへのコード統合や実CI証拠の取得ではない。各ケースに Requirement→Asset/Threat→Control→Component→Criterion→VerificationActivity→Evidence→Claim→AssuranceAssessment→ReleaseCandidate→ReleasePolicy を置いた。二段階承認には2要求と2組の制御・証拠・主張を置いた。`application_audit.py` が経路の欠落を列挙する。
+合成フィクスチャは `testdata/pilot_order_cancel.json`、`pilot_sensitive_read.json`、`pilot_multistage_approval.json`。実アプリケーションへのコード統合や実CI証拠の取得ではない。各ケースに Requirement→Asset/Threat→Control→Component→Criterion→VerificationActivity→Evidence→Claim→AssuranceAssessment→ReleaseCandidate→ReleasePolicy を置いた。二段階承認には2要求と2組の制御・証拠・主張を置いた。`application_audit.py` が経路の欠落を列挙する。
 
 | ケース | 要求 | 完全経路 | 変更 `SR-003` からの影響例 |
 |---|---:|---:|---|
@@ -43,7 +48,7 @@ CT-001〜026はテスト名を全件確認し、同梱環境で26/26成功。C1�
 
 ## 測定値と限界
 
-測定定義は `run_pilots.py` に固定した。分母は現実の全要求や全欠陥ではなく、上記3件の合成IRと意図的な変異である。
+測定定義は [scripts/run_pilots.py](scripts/run_pilots.py) に固定した。分母は上記3件の合成IRと意図的な変異である。
 
 | 指標 | 実測 | 分母と意味 |
 |---|---:|---|

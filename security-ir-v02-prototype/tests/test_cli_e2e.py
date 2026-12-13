@@ -6,10 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from run_pilots import PILOTS, inject
+from scripts.run_pilots import PILOTS, inject
 
+ROOT = Path(__file__).resolve().parents[1]
 
 class CliEndToEndTests(unittest.TestCase):
     def test_pilots_and_blockers_have_matching_cli_results_and_exit_codes(self):
@@ -18,7 +17,7 @@ class CliEndToEndTests(unittest.TestCase):
                  ('unknown_declared_change', 'unknown', 2)]
         with tempfile.TemporaryDirectory() as folder:
             for filename in PILOTS:
-                base = json.loads((ROOT / 'fixtures' / filename).read_text())
+                base = json.loads((ROOT / 'testdata' / filename).read_text())
                 for defect, expected, code in cases:
                     with self.subTest(fixture=filename, defect=defect):
                         doc = inject(base, defect) if defect else base
@@ -26,9 +25,9 @@ class CliEndToEndTests(unittest.TestCase):
                         output = Path(folder) / 'report.json'
                         source.write_text(json.dumps(doc))
                         result = subprocess.run([
-                            sys.executable, str(ROOT / 'cli.py'), 'release-gate', str(source),
-                            '--candidate', 'RC-001', '--catalogs', str(ROOT / 'fixtures/catalogs.json'),
-                            '--evidence-registry', str(ROOT / 'fixtures/evidence_registry.json'),
+                            sys.executable, str(ROOT / 'cmd/ir/main.py'), 'release-gate', str(source),
+                            '--candidate', 'RC-001', '--catalogs', str(ROOT / 'testdata/catalogs.json'),
+                            '--evidence-registry', str(ROOT / 'testdata/evidence_registry.json'),
                             '--output', str(output)], capture_output=True, text=True)
                         self.assertEqual(result.returncode, code, result.stderr)
                         self.assertEqual(json.loads(output.read_text())['decision'], expected)

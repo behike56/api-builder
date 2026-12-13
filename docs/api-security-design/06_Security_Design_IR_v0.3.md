@@ -6,7 +6,7 @@
 
 [文書目次](README.md) · [v0.2の設計と制限](05_Security_Design_IR_v0.2.md) · [縦断検証計画](07_v0.3_縦断検証計画.md)
 
-現在のC6の入力・伝播・完了契約は[08_C6実装契約](08_Security_Design_IR_v0.3_C6.md)、実測は[C6評価](../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)を参照する。本書は拡張後を含む設計案と背景を保持する。
+現在のC6の入力・伝播・完了契約は[08_C6実装契約](08_Security_Design_IR_v0.3_C6.md)、実測は[C6評価](../../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)を参照する。本書は拡張後を含む設計案と背景を保持する。
 
 ## 1. 対象と実装状況
 
@@ -18,7 +18,7 @@
 | C5 | 外部成果物の版付き解決と必須追跡経路の検査 | 内容アドレス方式で、ローカルOpenAPIのJSON・YAMLと同一文書内のPath Item参照に対応 |
 | C6 | 変更集合から影響と再評価対象を導出 | 申告変更・直接Evidence論証を実装し、CT-031〜035と縦断検証を確認 |
 
-v0.2には申告された `changedDependencies` をIR内で伝播する処理がある。2026-11-23にC5のCT-027〜030、その後C6のCT-031〜035と縦断シナリオを確認した。実差分からの完全な変更導出とC5全面適合は未完了。実装済み範囲の正本は[C6評価](../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)と[適合性記録](../security-ir-v02-prototype/CONFORMANCE.md)である。v0.2の[凍結不可](../security-ir-v02-prototype/EVALUATION-2026-11-07.md)は継続する。
+v0.2には申告された `changedDependencies` をIR内で伝播する処理がある。2026-11-23にC5のCT-027〜030、その後C6のCT-031〜035と縦断シナリオを確認した。実差分からの完全な変更導出とC5全面適合は未完了。実装済み範囲の正本は[C6評価](../../security-ir-v02-prototype/EVALUATION-2026-11-23-C6.md)と[適合性記録](../../security-ir-v02-prototype/CONFORMANCE.md)である。v0.2の[凍結不可](../../security-ir-v02-prototype/EVALUATION-2026-11-07.md)は継続する。
 
 Domain Model IR、BDD、実CI証拠、署名・承認権限、ReleaseDecisionの発行は後続対象とする。C5の経路存在やC6の影響判定だけでは、制御の正しさやAPIの安全性を保証しない。
 
@@ -41,7 +41,7 @@ OpenAPI revision、実装build、IR revision、Policy version、評価日時は�
 
 ### resolverの対応範囲
 
-現行resolver `openapi-local@0.3.0-dev.20261130` は、`schemaVersion: 0.3.0-dev` のIRで、許可したローカルファイル内のOpenAPI 3.0.x/3.1.xの操作を解決する。`.json`、`.yaml`、`.yml` を扱い、`revision` と `contentDigest` はいずれも元ファイルのバイト列のSHA-256に固定する。OpenAPI全体の適合性検証とGitコミットの版解決は未対応。入力形式は各スキーマに定義する。[IR schema](../security-ir-v02-prototype/schema-v03.json) · [CoveragePolicy schema](../security-ir-v02-prototype/coverage-policy.schema.json)
+現行resolver `openapi-local@0.3.0-dev.20261130` は、`schemaVersion: 0.3.0-dev` のIRで、許可したローカルファイル内のOpenAPI 3.0.x/3.1.xの操作を解決する。`.json`、`.yaml`、`.yml` を扱い、`revision` と `contentDigest` はいずれも元ファイルのバイト列のSHA-256に固定する。OpenAPI全体の適合性検証とGitコミットの版解決は未対応。入力形式は各スキーマに定義する。[IR schema](../../security-ir-v02-prototype/src/security_design_ir/schemas/schema-v03.json) · [CoveragePolicy schema](../../security-ir-v02-prototype/src/security_design_ir/schemas/coverage-policy.schema.json)
 
 YAMLはUTF-8の単一文書を扱い、マッピングキーを一意の文字列に制限する。数値のHTTP応答コードは `'204'` のように引用する。エイリアス、マージキー、明示タグは `invalid-document` とする。[OpenAPI 3.0.3の形式](https://spec.openapis.org/oas/v3.0.3#format) · [OpenAPI 3.1.1の形式](https://spec.openapis.org/oas/v3.1.1#format)
 
@@ -179,7 +179,7 @@ Gate集約はv0.2の `fail > review > unknown > pass` を引き継ぐ案とす�
 | 未解決と非影響を区別 | 見落としを成功にしない一方、対応整備前のレビュー負担が増える |
 | 最初は操作1件・ローカル成果物 | 入出力を検証しやすい一方、実API・実CIの妥当性は別途確認が必要 |
 
-設計の出発点は[参照チャット](chatgpt-conversation://6ae18d1e-f010-83ec-916a-e67def77869d)の⑯〜⑱。本整理で追加した契約は、参照解決のinvalid/unsupported、削除要素の旧版探索、再現性入力、再評価完了条件、候補Gateへの状態対応である。既存実装の関係名は[engine.py](../security-ir-v02-prototype/engine.py)を確認した。
+設計の出発点は[参照チャット](chatgpt-conversation://6ae18d1e-f010-83ec-916a-e67def77869d)の⑯〜⑱。本整理で追加した契約は、参照解決のinvalid/unsupported、削除要素の旧版探索、再現性入力、再評価完了条件、候補Gateへの状態対応である。既存実装の関係名は[engine.py](../../security-ir-v02-prototype/src/security_design_ir/core/engine.py)を確認した。
 
 - 2026-11-07: ⑯〜⑱を契約案へ統合。v0.2の現状とv0.3の未実装範囲を分離。
 - 2026-11-23: C5の限定実装、CoveragePolicy形式、実測への参照を追加。C6の契約案は継続検討。

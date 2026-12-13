@@ -15,10 +15,10 @@
 プロトタイプのディレクトリで次を実行する。同梱 `.venv` のPythonとjsonschemaを利用した。
 
 ```sh
-.venv/bin/python verify_freeze.py
+make verify-freeze
 ```
 
-このコマンドはスキーマ検査、全テスト、3つのパイロット測定を実行し、[テストログ](test-results.txt)、[パイロット結果](pilot-results.json)、[機械可読監査報告](reports/freeze-audit-2026-11-07.json)を保存する。監査報告は入力ソース・フィクスチャのSHA-256も保持する。終了0は実験の再現成功であり、凍結可能という意味ではない。JSON内の `freezeDecision` は `not-eligible`。
+このコマンドはスキーマ検査、全テスト、3つのパイロット測定を実行し、再実行結果を `reports/current/` に保存する。当時の[テストログ](reports/test-results.txt)、[パイロット結果](reports/pilot-results.json)、[機械可読監査報告](reports/freeze-audit-2026-11-07.json)は追跡済みの証跡として保管している。監査報告は入力ソース・フィクスチャのSHA-256も保持する。終了0は実験の再現成功であり、凍結可能という意味ではない。JSON内の `freezeDecision` は `not-eligible`。
 
 | 項目 | 変更前 | 変更後 | 測定の範囲 |
 | --- | ---: | ---: | --- |
@@ -80,8 +80,8 @@ v0.3候補の順序は、(1)正本のOpenAPI operationId・Domain Model IR要素
 
 ## 今回変更したファイル
 
-- 実装: `engine.py`、`application_audit.py`、`schema.json`、`run_pilots.py`、`verify_freeze.py`。
-- フィクスチャ: `fixtures/evidence_registry.json`。既存パイロットIRは変更していない。
+- 実装の現行パスは [engine.py](src/security_design_ir/core/engine.py)、[application_audit.py](src/security_design_ir/core/application_audit.py)、[schema.json](src/security_design_ir/schemas/schema.json)、[run_pilots.py](scripts/run_pilots.py)、[verify_freeze.py](scripts/verify_freeze.py)。
+- フィクスチャ: `testdata/evidence_registry.json`。既存パイロットIRは変更していない。
 - 回帰テスト: `tests/test_gate_safety.py`、`tests/test_cli_e2e.py`。
-- 実測成果物: `test-results.txt`、`pilot-results.json`、`release-gate-valid.json`、`reports/freeze-audit-2026-11-07.json`、修正前後の `reports/gate-safety-before.txt` / `gate-safety-after.txt`。後者の68件成功はCLIテスト追加前の中間結果。
-- 文書: 本書、`README.md`、`CONFORMANCE.md`、上位 `README.md`、`api-security-design/05_Security_Design_IR_v0.2.md`。別ルートの `security_design_ir/README.md` と再実行ログも更新。
+- 実測成果物の現行の保管先は `reports/`。対象は `test-results.txt`、`pilot-results.json`、`release-gate-valid.json`、`freeze-audit-2026-11-07.json`、修正前後の `gate-safety-before.txt` / `gate-safety-after.txt`。後者の68件成功はCLIテスト追加前の中間結果。
+- 文書: 本書、`README.md`、`CONFORMANCE.md`、上位 `README.md`、[v0.2仕様](../docs/api-security-design/05_Security_Design_IR_v0.2.md)。別ルートの `security_design_ir/README.md` と再実行ログも更新。

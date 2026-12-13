@@ -13,28 +13,32 @@
 
 ## 再現手順
 
-`security-ir-v02-prototype` から実行する。`run_id`、`attempt`、`commit` には、評価対象として選んだrun・attemptとレビュー済みのコミットSHAを設定する。再実行する場合は、同じattemptの観測と署名を得るためにワークフロー全体を再実行する。
+`security-ir-v02-prototype` から実行する。`run_id`、`attempt`、`commit` には、評価対象として選んだrun・attemptとレビュー済みのコミットSHAを設定する。ローカルで取得する証拠と評価結果は `reports/current/ci-pilot/` にrun・attemptごとに保存する。再実行する場合は、同じattemptの観測と署名を得るためにワークフロー全体を再実行する。
 
 ```bash
+report_dir="reports/current/ci-pilot/$run_id-$attempt"
+mkdir -p "$report_dir"
 gh run download "$run_id" --repo behike56/api-builder \
-  --name "pilot-evidence-$run_id-$attempt" --dir evidence
-gh attestation trusted-root --hostname github.com > trusted-root.jsonl
+  --name "pilot-evidence-$run_id-$attempt" --dir "$report_dir/evidence"
+gh attestation trusted-root --hostname github.com > "$report_dir/trusted-root.jsonl"
 
 jq -n --arg commit "$commit" --argjson runId "$run_id" --argjson runAttempt "$attempt" \
   '{repository:"behike56/api-builder", repositoryId:"1442853346",
     workflow:".github/workflows/security-ir-ci-pilot.yml", sourceRef:"refs/heads/main",
-    $commit, $runId, $runAttempt}' > ci-trust.json
+    $commit, $runId, $runAttempt}' > "$report_dir/ci-trust.json"
 
 ci_inputs=(
-  --ci-manifest evidence/manifest.json --ci-bundle evidence/bundle.json
-  --ci-trust-policy ci-trust.json --ci-trusted-root trusted-root.jsonl
+  --ci-manifest "$report_dir/evidence/manifest.json"
+  --ci-bundle "$report_dir/evidence/bundle.json"
+  --ci-trust-policy "$report_dir/ci-trust.json"
+  --ci-trusted-root "$report_dir/trusted-root.jsonl"
 )
-.venv/bin/python cli.py ci-evidence "${ci_inputs[@]}" --output imported.json
-jq .document imported.json > candidate.json
-jq .coveragePolicy imported.json > coverage.json
-.venv/bin/python cli.py release-gate candidate.json --profile ci-pilot \
-  --candidate RC-001 --coverage-policy coverage.json --catalogs fixtures/catalogs.json \
-  --artifact-root fixtures/v03 "${ci_inputs[@]}" --output gate.json
+.venv/bin/python cmd/ir/main.py ci-evidence "${ci_inputs[@]}" --output "$report_dir/imported.json"
+jq .document "$report_dir/imported.json" > "$report_dir/candidate.json"
+jq .coveragePolicy "$report_dir/imported.json" > "$report_dir/coverage.json"
+.venv/bin/python cmd/ir/main.py release-gate "$report_dir/candidate.json" --profile ci-pilot \
+  --candidate RC-001 --coverage-policy "$report_dir/coverage.json" --catalogs testdata/catalogs.json \
+  --artifact-root testdata/v03 "${ci_inputs[@]}" --output "$report_dir/gate.json"
 ```
 
 `ci-evidence` は署名を検証できた完了観測を取り込む。実測上の不合格も履歴として保存できるため、この場合は取り込みが終了0、出力の `check` が `fail` になる。候補評価では `blocked` になる。
@@ -52,4 +56,4 @@ jq .coveragePolicy imported.json > coverage.json
 
 1. C5でGitコミットと参照閉包の版を固定し、OpenAPI全体の妥当性検査を設計する。C6で実差分の列挙範囲と未確認部分を記録する。
 2. C1〜C3の構造・状態遷移、子Claim、証拠の独立性・適用性を規範化し、独立適合性試験を定義する。
-3. C4で必須Claim・Finding・Riskの網羅性、承認者の権限、ReleaseDecisionの発行と失効を設計する。[適合性記録](../security-ir-v02-prototype/CONFORMANCE.md)
+3. C4で必須Claim・Finding・Riskの網羅性、承認者の権限、ReleaseDecisionの発行と失効を設計する。[適合性記録](../../security-ir-v02-prototype/CONFORMANCE.md)

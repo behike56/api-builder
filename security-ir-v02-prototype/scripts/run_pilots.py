@@ -1,13 +1,14 @@
-"""Reproducible synthetic pilot measurements. Writes pilot-results.json."""
+"""Reproduce the synthetic pilot measurements and write the current report."""
 import copy
 import json
 from pathlib import Path
-from application_audit import audit_traceability, affected_by_changes
-from engine import evaluate_release_candidate, validate_graph
+from security_design_ir.core.application_audit import audit_traceability, affected_by_changes
+from security_design_ir.core.engine import evaluate_release_candidate, validate_graph
 
-ROOT = Path(__file__).resolve().parent
-CATALOGS = json.loads((ROOT / 'fixtures/catalogs.json').read_text())
-EVIDENCE_REGISTRY = json.loads((ROOT / 'fixtures/evidence_registry.json').read_text())
+ROOT = Path(__file__).resolve().parents[1]
+REPORT = ROOT / 'reports/current/pilot-results.json'
+CATALOGS = json.loads((ROOT / 'testdata/catalogs.json').read_text())
+EVIDENCE_REGISTRY = json.loads((ROOT / 'testdata/evidence_registry.json').read_text())
 PILOTS = ('pilot_order_cancel.json', 'pilot_sensitive_read.json',
           'pilot_multistage_approval.json')
 
@@ -77,7 +78,7 @@ def main():
                 'unknown_declared_change': 'unknown', 'registry_environment_mismatch': 'review-required'}
     cases = []
     for filename in PILOTS:
-        doc = json.loads((ROOT / 'fixtures' / filename).read_text())
+        doc = json.loads((ROOT / 'testdata' / filename).read_text())
         clean = evaluate(doc)
         injected = []
         for name, decision in expected.items():
@@ -113,7 +114,8 @@ def main():
         'stalenessScenarios': sum(len(c['staleness']) for c in cases),
         'detectedStaleness': sum(x['detected'] for c in cases for x in c['staleness']),
         'gateMatchesExpected': sum(x['gateMatchesExpected'] for c in cases for x in c['defects'])}}
-    (ROOT / 'pilot-results.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps(report['summary'], ensure_ascii=False, indent=2))
     # The measurement command itself fails if an expected result regresses.
     success = all(not c['cleanFlagged'] and c['cleanGate'] == 'ready'

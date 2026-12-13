@@ -1,22 +1,21 @@
 """Reproduce C6 requirements, CT-001..035, and the full synthetic vertical flow."""
 import copy
 from datetime import date
-import hashlib
 import io
 import json
-from pathlib import Path
 import platform
 import re
 import unittest
 
-from change_impact import analyze_changes
-from engine import evaluate_release_candidate
-from external_traceability import RESOLVER_VERSION
+from security_design_ir.core.change_impact import analyze_changes
+from security_design_ir.core.engine import evaluate_release_candidate
+from security_design_ir.core.external_traceability import RESOLVER_VERSION
 from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parent
-FIXTURES = ROOT / 'fixtures/v03/c6'
-REPORTS = ROOT / 'reports/c6-current'
+from scripts._verification import ROOT, SCHEMAS, input_digests
+
+FIXTURES = ROOT / 'testdata/v03/c6'
+REPORTS = ROOT / 'reports/current/c6'
 
 
 def test_ids(suite):
@@ -32,7 +31,7 @@ def load(path):
 
 
 def main():
-    schemas = sorted(ROOT.glob('*.schema.json')) + [ROOT / 'schema.json', ROOT / 'schema-v03.json']
+    schemas = sorted(SCHEMAS.glob('*.schema.json')) + [SCHEMAS / 'schema.json', SCHEMAS / 'schema-v03.json']
     for path in schemas:
         Draft202012Validator.check_schema(load(path))
     suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests'))
@@ -43,9 +42,10 @@ def main():
     (REPORTS / 'tests.txt').write_text(stream.getvalue())
     baseline, pending, refreshed = (load(FIXTURES / name) for name in ('baseline.json', 'pending.json', 'refreshed.json'))
     policy, change, completions = (load(FIXTURES / name) for name in ('coverage_policy.json', 'changes.json', 'completions.json'))
-    catalogs = load(ROOT / 'fixtures/catalogs.json')
+    catalogs = load(ROOT / 'testdata/catalogs.json')
     impact = analyze_changes(baseline, pending, change, 'RC-001', coverage_policy=policy, artifact_root=FIXTURES)
-    report_schema, plan_schema = load(ROOT / 'impact-report.schema.json'), load(ROOT / 'reassessment-plan.schema.json')
+    report_schema = load(SCHEMAS / 'impact-report.schema.json')
+    plan_schema = load(SCHEMAS / 'reassessment-plan.schema.json')
     Draft202012Validator(report_schema).validate(impact)
     Draft202012Validator(plan_schema).validate(impact['plan'])
 
@@ -93,9 +93,6 @@ def main():
     (REPORTS / 'vertical-flow.json').write_text(json.dumps(vertical, ensure_ascii=False, indent=2) + '\n')
     collected = sorted(m.group(1) for name in identifiers if (m := re.search(r'test_CT(\d{3})_', name)))
     c6_tests = [name for name in identifiers if name.startswith('test_change_impact.')]
-    sources = sorted(ROOT.glob('*.py')) + schemas + [ROOT / 'impact-rules.json']
-    sources += sorted((ROOT / 'tests').glob('*.py')) + sorted((ROOT / 'fixtures').rglob('*.json'))
-    sources += sorted((ROOT / 'fixtures').glob('*.py'))
     requirement_tests = {
         'C6-01': ['test_CT031_', 'test_baseline_and_changeset_scope_'],
         'C6-02': ['test_missing_element_', 'test_removed_external_', 'test_rename_requires_', 'test_openapi_and_policy_'],
@@ -134,7 +131,7 @@ def main():
                    'Real source-diff completeness, publisher identity and reviewer authority are not authenticated',
                    'Domain Model IR/BDD adapters and full child-claim assurance evaluation remain outside this profile',
                    'Cross-document and non-Path-Item references, Git revision resolution and formal ReleaseDecision remain unimplemented'],
-        'inputDigestsSHA256': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
+        'inputDigestsSHA256': input_digests(),
     }
     (REPORTS / 'evaluation.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps({'successful': successful, 'tests': tests.testsRun, 'c6TestMethods': len(c6_tests),
